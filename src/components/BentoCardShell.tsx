@@ -1,0 +1,181 @@
+import { ReactNode, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { ArrowRight, ChevronUp, GitCommitHorizontal } from 'lucide-react';
+import type { AudienceMode, ProjectItem } from '../types/portfolio';
+
+interface BentoCardShellProps {
+  project: ProjectItem;
+  mode: AudienceMode;
+  isHighlighted: boolean;
+  isDimmed: boolean;
+  className?: string;
+  children: (detailed: boolean) => ReactNode;
+}
+
+export function BentoCardShell({
+  project,
+  mode,
+  isHighlighted,
+  isDimmed,
+  className = '',
+  children,
+}: BentoCardShellProps) {
+  const cardRef = useRef<HTMLElement | null>(null);
+  const [coords, setCoords] = useState({ x: -300, y: -300, hovering: false });
+  const [localExpanded, setLocalExpanded] = useState(false);
+
+  const isDetailed = mode === 'tech' || localExpanded;
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    setCoords({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      hovering: true,
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setCoords((prev) => ({ ...prev, hovering: false }));
+  };
+
+  return (
+    <article
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-[#283618]/75 p-7 backdrop-blur-md transition-[opacity,border-color,transform] duration-200 sm:p-8 ${
+        isDimmed
+          ? 'border-[#606c38]/20 opacity-30'
+          : isHighlighted
+          ? 'border-[#dda15e]/80 opacity-100'
+          : 'border-[#606c38]/35 hover:border-[#dda15e]/60 opacity-100'
+      } ${className}`}
+    >
+      {/* Warm ochre 1px cursor border illumination */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-px rounded-2xl transition-opacity duration-200"
+        style={{
+          opacity: coords.hovering && !isDimmed ? 1 : 0,
+          background: `radial-gradient(340px circle at ${coords.x}px ${coords.y}px, rgba(221, 161, 94, 0.25), transparent 65%)`,
+          WebkitMask:
+            'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+          WebkitMaskComposite: 'xor',
+          maskComposite: 'exclude',
+          padding: '1px',
+        }}
+      />
+
+      {/* Top Header: Category Label + Title + Concise 2-Sentence Impact Summary */}
+      <div className="relative z-10 space-y-3">
+        <div className="flex items-center justify-between gap-4">
+          <span className="font-mono text-xs font-medium tracking-wide text-[#dda15e]">
+            {project.subtitle}
+          </span>
+          {isDetailed ? (
+            <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-[#dda15e] tabular-nums">
+              <GitCommitHorizontal className="h-3.5 w-3.5" />
+              {project.techSpec.repoCommit}
+            </span>
+          ) : (
+            <span className="font-mono text-xs text-[#fefae0]/45 tabular-nums">
+              {project.timeframe}
+            </span>
+          )}
+        </div>
+
+        <h3 className="text-xl font-semibold tracking-tight text-[#fefae0] sm:text-2xl">
+          {project.title}
+        </h3>
+
+        <p className="text-sm leading-relaxed text-[#fefae0]/75 sm:text-[15px]">
+          {project.hrSummary.problem} {project.hrSummary.outcome}
+        </p>
+      </div>
+
+      {/* Interactive Preview / Progressive Disclosure Playground */}
+      <div className="relative z-10 my-6">{children(isDetailed)}</div>
+
+      {/* Technical Architecture Disclosure (Only in Deep Spec or Expanded Demo) */}
+      <AnimatePresence initial={false}>
+        {isDetailed && (
+          <motion.div
+            key="tech-details"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 mb-5 space-y-3 border-t border-[#606c38]/35 pt-5"
+          >
+            {/* Architecture Node Flow */}
+            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[#fefae0]/85">
+              {project.techSpec.architectureFlow.map((node, idx) => (
+                <span key={node} className="inline-flex items-center gap-1.5">
+                  <span className="rounded-md border border-[#606c38]/45 bg-[#18220f]/80 px-2.5 py-1 text-[#fefae0]">
+                    {node}
+                  </span>
+                  {idx < project.techSpec.architectureFlow.length - 1 && (
+                    <ArrowRight className="h-3 w-3 text-[#dda15e]" />
+                  )}
+                </span>
+              ))}
+            </div>
+
+            {/* Schema / Struct Snippet */}
+            <div className="overflow-x-auto rounded-lg border border-[#606c38]/35 bg-[#18220f]/90 px-3 py-2.5 font-mono text-[11px] leading-relaxed text-[#fefae0]/70">
+              <code>{project.techSpec.schemaSnippet}</code>
+            </div>
+
+            {/* Benchmarks */}
+            <div className="flex flex-wrap items-center gap-5 pt-0.5 text-xs">
+              {project.techSpec.benchmarks.map((b) => (
+                <div key={b.label} className="flex items-baseline gap-1.5">
+                  <span className="text-[#fefae0]/50">{b.label}:</span>
+                  <span className="font-mono font-medium text-[#dda15e] tabular-nums">
+                    {b.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Card Footer: Up to 4 clean #606c38 stack tags + Inspect Interactive Demo toggle */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#606c38]/30 pt-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {project.stackTags.slice(0, 4).map((tag) => (
+            <span
+              key={tag}
+              className="rounded-md border border-[#606c38]/55 bg-[#606c38]/25 px-2.5 py-1 font-mono text-[11px] text-[#fefae0]/85"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        {mode === 'hr' && (
+          <button
+            type="button"
+            onClick={() => setLocalExpanded((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#dda15e] transition-colors hover:text-[#fefae0] whitespace-nowrap shrink-0"
+          >
+            {localExpanded ? (
+              <>
+                Close Demo
+                <ChevronUp className="h-3.5 w-3.5" />
+              </>
+            ) : (
+              <>
+                Inspect Interactive Demo →
+              </>
+            )}
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}
