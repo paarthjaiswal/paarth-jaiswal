@@ -13,25 +13,13 @@ export const skill = defineType({
       placeholder: 'e.g. Rust, Next.js 15, PostgreSQL / PostGIS',
       validation: (Rule) => Rule.required(),
     }),
-    defineField({
-      name: 'category',
-      title: 'Category',
-      type: 'string',
-      description: 'Groups skills into columns in the Skill-to-Proof Matrix.',
-      options: {
-        list: [
-          { title: 'Systems & Languages', value: 'Systems & Languages' },
-          { title: 'Frontend & App', value: 'Frontend & App' },
-          { title: 'Cloud, Data & AI', value: 'Cloud, Data & AI' },
-          { title: 'Languages', value: 'Languages' },
-          { title: 'Frontend', value: 'Frontend' },
-          { title: 'Backend & Databases', value: 'Backend & Databases' },
-          { title: 'Cloud & DevOps', value: 'Cloud & DevOps' },
-          { title: 'Systems & Tools', value: 'Systems & Tools' },
-        ],
-      },
-      validation: (Rule) => Rule.required(),
-    }),
+defineField({
+  name: 'category',
+  title: 'Category',
+  type: 'reference',
+  to: [{ type: 'skillCategory' }],
+  validation: (Rule) => Rule.required(),
+}),
     defineField({
       name: 'proficiency',
       title: 'Proficiency / Level',
@@ -64,17 +52,10 @@ export const skill = defineType({
       ],
     },
   ],
-  preview: {
-    select: {
-      title: 'name',
-      category: 'category',
-      proficiency: 'proficiency',
-    },
-    prepare({ title, category, proficiency }) {
-      return {
-        title,
-        subtitle: proficiency ? `${category} · ${proficiency}` : category,
-      };
-    },
+preview: {
+  select: {
+    title: 'name',
+    subtitle: 'category.title',
   },
+},
 });
