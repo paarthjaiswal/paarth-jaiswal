@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
   ArrowUpRight,
   Braces,
   Check,
+  ChevronDown,
+  ChevronUp,
   Command,
   Copy,
   FileDown,
@@ -12,7 +14,6 @@ import {
   Linkedin,
   Mail,
   RefreshCw,
-  Upload,
   X,
 } from 'lucide-react';
 import type {
@@ -49,16 +50,12 @@ export default function App() {
   const [activeSkill, setActiveSkill] = useState<string | null>(null);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [isTelemetryOpen, setIsTelemetryOpen] = useState(false);
+  const [isControlsOpen, setIsControlsOpen] = useState(false);
   const [verifyingCredential, setVerifyingCredential] =
     useState<CredentialItem | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const [customHeroPhotoUrl, setCustomHeroPhotoUrl] = useState<string | null>(
-    null
-  );
   const [heroPhotoFailed, setHeroPhotoFailed] = useState(false);
-  const objectUrlRef = useRef<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
@@ -124,14 +121,6 @@ export default function App() {
   }, [toastMessage]);
 
   useEffect(() => {
-    return () => {
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -163,9 +152,7 @@ export default function App() {
   }, [portfolio]);
 
   const heroPhotoUrl =
-    customHeroPhotoUrl ||
-    profile?.defaultHeroPortraitUrl ||
-    FALLBACK_HERO_PORTRAIT;
+    profile?.defaultHeroPortraitUrl || FALLBACK_HERO_PORTRAIT;
 
   const heroPhotoAlt =
     profile?.heroPhotoAlt ||
@@ -205,19 +192,6 @@ export default function App() {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, []);
-
-  const handleHeroPhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current);
-    }
-    const nextUrl = URL.createObjectURL(file);
-    objectUrlRef.current = nextUrl;
-    setHeroPhotoFailed(false);
-    setCustomHeroPhotoUrl(nextUrl);
-    showToast(`Loaded hero portrait: ${file.name}`);
-  };
 
   const renderPlayground = (type: string | null, detailed: boolean) => {
     switch (type) {
@@ -317,8 +291,8 @@ export default function App() {
             </a>
           </nav>
 
-          {/* Zone 3: 1 Primary CTA */}
-          <div className="shrink-0">
+          {/* Zone 3: Primary CTA + Collapsible Workspace Controls Toggle */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleDownloadResume}
@@ -328,8 +302,103 @@ export default function App() {
               <FileDown className="h-3.5 w-3.5" />
               Download Resume
             </button>
+            <button
+              type="button"
+              onClick={() => setIsControlsOpen((prev) => !prev)}
+              aria-expanded={isControlsOpen}
+              aria-controls="navbar-workspace-controls"
+              aria-label={
+                isControlsOpen
+                  ? 'Collapse perspective and API controls'
+                  : 'Expand perspective and API controls'
+              }
+              className="inline-flex items-center justify-center rounded-lg border border-[#606c38]/55 bg-[#18220f]/75 p-2 text-[#fefae0]/85 transition-colors hover:border-[#dda15e] hover:text-[#dda15e]"
+            >
+              {isControlsOpen ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </button>
           </div>
         </div>
+
+        {/* Collapsible Workspace Controls Drawer under Navbar */}
+        <AnimatePresence initial={false}>
+          {isControlsOpen && (
+            <motion.div
+              id="navbar-workspace-controls"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden border-t border-[#606c38]/30 bg-[#18220f]/80"
+            >
+              <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-8">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="font-mono text-xs text-[#fefae0]/50">
+                    Perspective
+                  </span>
+                  <div
+                    role="group"
+                    aria-label="Audience Perspective Mode"
+                    className="inline-flex rounded-lg border border-[#606c38]/45 bg-[#283618]/80 p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setMode('hr')}
+                      aria-pressed={mode === 'hr'}
+                      className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        mode === 'hr'
+                          ? 'bg-[#bc6c25] text-[#fefae0]'
+                          : 'text-[#fefae0]/65 hover:text-[#fefae0]'
+                      }`}
+                    >
+                      Overview (HR)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMode('tech')}
+                      aria-pressed={mode === 'tech'}
+                      className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        mode === 'tech'
+                          ? 'bg-[#dda15e] text-[#18220f]'
+                          : 'text-[#fefae0]/65 hover:text-[#fefae0]'
+                      }`}
+                    >
+                      Deep Spec (Tech)
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsTelemetryOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#606c38]/45 bg-[#606c38]/25 px-3 py-1.5 font-mono text-[11px] text-[#fefae0]/85 transition-colors hover:border-[#dda15e]/60 hover:text-[#fefae0] whitespace-nowrap shrink-0"
+                  >
+                    <span className="text-[#dda15e]">●</span>
+                    <span>
+                      {loading
+                        ? 'SYNCING PORTFOLIO API...'
+                        : `LIVE REST API · COMMIT ${telemetry?.commitHash ?? '---'}`}
+                    </span>
+                    <Braces className="h-3.5 w-3.5 text-[#dda15e]" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsCommandOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#606c38]/45 bg-[#283618]/75 px-3 py-1.5 font-mono text-[11px] text-[#fefae0]/80 transition-colors hover:border-[#dda15e]/60 hover:text-[#fefae0] whitespace-nowrap shrink-0"
+                  >
+                    <Command className="h-3 w-3 text-[#dda15e]" />
+                    <span>⌘K</span>
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* API Error Recovery Banner */}
@@ -384,26 +453,6 @@ export default function App() {
           <div className="absolute inset-y-0 left-0 w-36 bg-gradient-to-r from-[#18220f] via-[#18220f]/60 to-transparent" />
           <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#18220f]/80 via-[#18220f]/25 to-transparent" />
           <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#18220f]/80 via-[#18220f]/25 to-transparent" />
-        </div>
-
-        {/* Unobtrusive Live Local Photo Picker */}
-        <div className="pointer-events-auto absolute right-5 top-5 z-30 sm:right-8">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleHeroPhotoUpload}
-            className="hidden"
-            aria-label="Upload local hero portrait photo"
-          />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#606c38]/50 bg-[#283618]/80 px-3 py-1.5 font-mono text-[11px] text-[#fefae0]/85 backdrop-blur-md transition-colors hover:border-[#dda15e] hover:text-[#dda15e]"
-          >
-            <Upload className="h-3 w-3" />
-            Upload Hero Photo
-          </button>
         </div>
 
         {/* Calm Floating Callouts Around Faded Portrait Edges */}
@@ -571,71 +620,6 @@ export default function App() {
       </section>
 
       <main className="relative z-10 mx-auto max-w-6xl px-5 pb-24 sm:px-8">
-        {/* Dual-Audience Perspective Switcher & Live Sync Bar */}
-        <section
-          aria-label="Workspace Controls"
-          className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#606c38]/35 bg-[#283618]/75 px-5 py-3.5 backdrop-blur-md"
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-xs text-[#fefae0]/50">Perspective</span>
-            <div
-              role="group"
-              aria-label="Audience Perspective Mode"
-              className="inline-flex rounded-lg border border-[#606c38]/45 bg-[#18220f]/80 p-1"
-            >
-              <button
-                type="button"
-                onClick={() => setMode('hr')}
-                aria-pressed={mode === 'hr'}
-                className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  mode === 'hr'
-                    ? 'bg-[#bc6c25] text-[#fefae0]'
-                    : 'text-[#fefae0]/65 hover:text-[#fefae0]'
-                }`}
-              >
-                Overview (HR)
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('tech')}
-                aria-pressed={mode === 'tech'}
-                className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  mode === 'tech'
-                    ? 'bg-[#dda15e] text-[#18220f]'
-                    : 'text-[#fefae0]/65 hover:text-[#fefae0]'
-                }`}
-              >
-                Deep Spec (Tech)
-              </button>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setIsTelemetryOpen(true)}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#606c38]/45 bg-[#606c38]/25 px-3 py-1.5 font-mono text-[11px] text-[#fefae0]/85 transition-colors hover:border-[#dda15e]/60 hover:text-[#fefae0] whitespace-nowrap shrink-0"
-            >
-              <span className="text-[#dda15e]">●</span>
-              <span>
-                {loading
-                  ? 'SYNCING PORTFOLIO API...'
-                  : `LIVE REST API · COMMIT ${telemetry?.commitHash ?? '---'}`}
-              </span>
-              <Braces className="h-3.5 w-3.5 text-[#dda15e]" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsCommandOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#606c38]/45 bg-[#18220f]/75 px-3 py-1.5 font-mono text-[11px] text-[#fefae0]/80 transition-colors hover:border-[#dda15e]/60 hover:text-[#fefae0] whitespace-nowrap shrink-0"
-            >
-              <Command className="h-3 w-3 text-[#dda15e]" />
-              <span>⌘K</span>
-            </button>
-          </div>
-        </section>
-
         {/* Interactive Skill-to-Proof Matrix (Dynamic from /api/skills) */}
         <SkillMatrix
           skillsData={portfolio?.skills ?? null}
