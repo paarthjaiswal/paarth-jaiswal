@@ -34,7 +34,25 @@ function wrapText(text: string, maxChars: number): string[] {
 }
 
 export function generateAndDownloadResumePdf(portfolio: PortfolioBundle): void {
-  const { profile, skills, projects, certifications } = portfolio;
+  const { skills, projects, certifications } = portfolio;
+  const profile = portfolio.profile ?? {
+    name: 'Portfolio Resume',
+    role: '',
+    availabilityBanner: '',
+    tagline: '',
+    location: '',
+    availability: '',
+    email: '',
+    githubHandle: '',
+    githubUrl: '',
+    linkedinHandle: '',
+    linkedinUrl: '',
+    defaultHeroPortraitUrl: '',
+    heroCallouts: {},
+    summaryHr: '',
+    summaryTech: '',
+    highlights: [],
+  };
 
   const commands: string[] = [];
   let y = 758;
@@ -68,28 +86,32 @@ export function generateAndDownloadResumePdf(portfolio: PortfolioBundle): void {
   };
 
   // Header
-  drawText(profile.name, left, y, 19, 'F2', 0.05);
+  drawText(profile.name || 'Portfolio Resume', left, y, 19, 'F2', 0.05);
   y -= 15;
-  drawText(profile.role, left, y, 10.5, 'F2', 0.25);
-  y -= 13;
-  drawText(
-    `${profile.email}  |  github.com/${profile.githubHandle}  |  linkedin.com/in/${profile.linkedinHandle}`,
-    left,
-    y,
-    8.5,
-    'F1',
-    0.35
-  );
-  y -= 10;
+  if (profile.role) {
+    drawText(profile.role, left, y, 10.5, 'F2', 0.25);
+    y -= 13;
+  }
+  const contactParts = [
+    profile.email,
+    profile.githubHandle ? `github.com/${profile.githubHandle}` : '',
+    profile.linkedinHandle ? `linkedin.com/in/${profile.linkedinHandle}` : '',
+  ].filter(Boolean);
+  if (contactParts.length > 0) {
+    drawText(contactParts.join('  |  '), left, y, 8.5, 'F1', 0.35);
+    y -= 10;
+  }
   drawRule(y, 0.2);
   y -= 14;
 
   // Summary
-  sectionHeader('Engineering Profile');
-  const summaryLines = wrapText(profile.summaryHr, 98);
-  for (const line of summaryLines) {
-    drawText(line, left, y, 8.8, 'F1', 0.15);
-    y -= 11.5;
+  if (profile.summaryHr) {
+    sectionHeader('Engineering Profile');
+    const summaryLines = wrapText(profile.summaryHr, 98);
+    for (const line of summaryLines) {
+      drawText(line, left, y, 8.8, 'F1', 0.15);
+      y -= 11.5;
+    }
   }
 
   // Skills

@@ -100,6 +100,7 @@ export function SkillMatrix({
                     <button
                       key={skill}
                       type="button"
+                      title={category.proficiencies?.[skill]}
                       onClick={() => onSelectSkill(isSelected ? null : skill)}
                       aria-pressed={isSelected}
                       className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${

@@ -1,8 +1,16 @@
 export type AudienceMode = 'hr' | 'tech';
 
 export interface ProfileHighlight {
+  _key?: string;
   label: string;
   value: string;
+}
+
+export interface ProfileFooterCopy {
+  eyebrow?: string;
+  heading?: string;
+  description?: string;
+  copyrightText?: string;
 }
 
 export interface ProfileData {
@@ -18,13 +26,16 @@ export interface ProfileData {
   linkedinHandle: string;
   linkedinUrl: string;
   defaultHeroPortraitUrl: string;
+  heroPhotoAlt?: string;
+  resumeUrl?: string;
   heroCallouts: {
-    topRight: string;
-    bottomRight: string;
+    topRight?: string;
+    bottomRight?: string;
   };
   summaryHr: string;
   summaryTech: string;
   highlights: ProfileHighlight[];
+  footer?: ProfileFooterCopy;
 }
 
 export interface WebhookSource {
@@ -47,6 +58,7 @@ export interface SkillCategory {
   id: string;
   title: string;
   skills: string[];
+  proficiencies?: Record<string, string>;
 }
 
 export interface SkillsApiResponse {
@@ -62,9 +74,16 @@ export interface SkillsApiResponse {
 export interface ProjectTechSpec {
   architectureFlow: string[];
   schemaSnippet: string;
-  benchmarks: { label: string; value: string }[];
+  benchmarks: { _key?: string; label: string; value: string }[];
   repoCommit: string;
 }
+
+export type PlaygroundKind =
+  | 'chip8'
+  | 'rents'
+  | 'shopfloor'
+  | 'cslr'
+  | 'mcp_evaliq';
 
 export interface ProjectItem {
   id: string;
@@ -72,7 +91,11 @@ export interface ProjectItem {
   subtitle: string;
   timeframe: string;
   span: '2x2' | '2x1' | '1x1';
-  playgroundType: 'chip8' | 'rents' | 'shopfloor' | 'cslr' | 'mcp_evaliq';
+  playgroundType: PlaygroundKind | null;
+  previewType?: 'playground' | 'iframe' | 'image';
+  previewImageUrl?: string;
+  liveUrl?: string;
+  githubRepo?: string;
   skills: string[];
   hrSummary: {
     problem: string;
@@ -114,6 +137,9 @@ export interface CredentialItem {
   credentialCode: string;
   skills: string[];
   summary: string;
+  proofType?: 'link' | 'pdf' | 'both';
+  credentialUrl?: string;
+  fileUrl?: string;
   columns: {
     credential: {
       code: string;
@@ -166,7 +192,7 @@ export interface TelemetryApiResponse {
 }
 
 export interface PortfolioBundle {
-  profile: ProfileData;
+  profile: ProfileData | null;
   telemetry: TelemetryData;
   skills: SkillsApiResponse;
   projects: ProjectsApiResponse;

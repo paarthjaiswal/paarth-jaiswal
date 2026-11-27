@@ -71,29 +71,39 @@ export function BentoCardShell({
 
       {/* Top Header: Category Label + Title + Concise 2-Sentence Impact Summary */}
       <div className="relative z-10 space-y-3">
-        <div className="flex items-center justify-between gap-4">
-          <span className="font-mono text-xs font-medium tracking-wide text-[#dda15e]">
-            {project.subtitle}
-          </span>
-          {isDetailed ? (
-            <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-[#dda15e] tabular-nums">
-              <GitCommitHorizontal className="h-3.5 w-3.5" />
-              {project.techSpec.repoCommit}
+        {(project.subtitle || project.timeframe || project.techSpec.repoCommit) && (
+          <div className="flex items-center justify-between gap-4">
+            <span className="font-mono text-xs font-medium tracking-wide text-[#dda15e]">
+              {project.subtitle}
             </span>
-          ) : (
-            <span className="font-mono text-xs text-[#fefae0]/45 tabular-nums">
-              {project.timeframe}
-            </span>
-          )}
-        </div>
+            {isDetailed ? (
+              project.techSpec.repoCommit && (
+                <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-[#dda15e] tabular-nums">
+                  <GitCommitHorizontal className="h-3.5 w-3.5" />
+                  {project.techSpec.repoCommit}
+                </span>
+              )
+            ) : (
+              project.timeframe && (
+                <span className="font-mono text-xs text-[#fefae0]/45 tabular-nums">
+                  {project.timeframe}
+                </span>
+              )
+            )}
+          </div>
+        )}
 
         <h3 className="text-xl font-semibold tracking-tight text-[#fefae0] sm:text-2xl">
           {project.title}
         </h3>
 
-        <p className="text-sm leading-relaxed text-[#fefae0]/75 sm:text-[15px]">
-          {project.hrSummary.problem} {project.hrSummary.outcome}
-        </p>
+        {(project.hrSummary.problem || project.hrSummary.outcome) && (
+          <p className="text-sm leading-relaxed text-[#fefae0]/75 sm:text-[15px]">
+            {[project.hrSummary.problem, project.hrSummary.outcome]
+              .filter(Boolean)
+              .join(' ')}
+          </p>
+        )}
       </div>
 
       {/* Interactive Preview / Progressive Disclosure Playground */}
@@ -101,47 +111,62 @@ export function BentoCardShell({
 
       {/* Technical Architecture Disclosure (Only in Deep Spec or Expanded Demo) */}
       <AnimatePresence initial={false}>
-        {isDetailed && (
-          <motion.div
-            key="tech-details"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 mb-5 space-y-3 border-t border-[#606c38]/35 pt-5"
-          >
-            {/* Architecture Node Flow */}
-            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[#fefae0]/85">
-              {project.techSpec.architectureFlow.map((node, idx) => (
-                <span key={node} className="inline-flex items-center gap-1.5">
-                  <span className="rounded-md border border-[#606c38]/45 bg-[#18220f]/80 px-2.5 py-1 text-[#fefae0]">
-                    {node}
-                  </span>
-                  {idx < project.techSpec.architectureFlow.length - 1 && (
-                    <ArrowRight className="h-3 w-3 text-[#dda15e]" />
-                  )}
-                </span>
-              ))}
-            </div>
-
-            {/* Schema / Struct Snippet */}
-            <div className="overflow-x-auto rounded-lg border border-[#606c38]/35 bg-[#18220f]/90 px-3 py-2.5 font-mono text-[11px] leading-relaxed text-[#fefae0]/70">
-              <code>{project.techSpec.schemaSnippet}</code>
-            </div>
-
-            {/* Benchmarks */}
-            <div className="flex flex-wrap items-center gap-5 pt-0.5 text-xs">
-              {project.techSpec.benchmarks.map((b) => (
-                <div key={b.label} className="flex items-baseline gap-1.5">
-                  <span className="text-[#fefae0]/50">{b.label}:</span>
-                  <span className="font-mono font-medium text-[#dda15e] tabular-nums">
-                    {b.value}
-                  </span>
+        {isDetailed &&
+          (project.techSpec.architectureFlow.length > 0 ||
+            project.techSpec.schemaSnippet ||
+            project.techSpec.benchmarks.length > 0) && (
+            <motion.div
+              key="tech-details"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 mb-5 space-y-3 border-t border-[#606c38]/35 pt-5"
+            >
+              {/* Architecture Node Flow */}
+              {project.techSpec.architectureFlow.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[#fefae0]/85">
+                  {project.techSpec.architectureFlow.map((node, idx) => (
+                    <span
+                      key={`${node}-${idx}`}
+                      className="inline-flex items-center gap-1.5"
+                    >
+                      <span className="rounded-md border border-[#606c38]/45 bg-[#18220f]/80 px-2.5 py-1 text-[#fefae0]">
+                        {node}
+                      </span>
+                      {idx < project.techSpec.architectureFlow.length - 1 && (
+                        <ArrowRight className="h-3 w-3 text-[#dda15e]" />
+                      )}
+                    </span>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </motion.div>
-        )}
+              )}
+
+              {/* Schema / Struct Snippet */}
+              {project.techSpec.schemaSnippet && (
+                <div className="overflow-x-auto rounded-lg border border-[#606c38]/35 bg-[#18220f]/90 px-3 py-2.5 font-mono text-[11px] leading-relaxed text-[#fefae0]/70">
+                  <code>{project.techSpec.schemaSnippet}</code>
+                </div>
+              )}
+
+              {/* Benchmarks */}
+              {project.techSpec.benchmarks.length > 0 && (
+                <div className="flex flex-wrap items-center gap-5 pt-0.5 text-xs">
+                  {project.techSpec.benchmarks.map((b, idx) => (
+                    <div
+                      key={b._key ?? `${b.label}-${idx}`}
+                      className="flex items-baseline gap-1.5"
+                    >
+                      <span className="text-[#fefae0]/50">{b.label}:</span>
+                      <span className="font-mono font-medium text-[#dda15e] tabular-nums">
+                        {b.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          )}
       </AnimatePresence>
 
       {/* Card Footer: Up to 4 clean #606c38 stack tags + Inspect Interactive Demo toggle */}

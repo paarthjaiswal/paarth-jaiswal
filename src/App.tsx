@@ -163,17 +163,30 @@ export default function App() {
   }, [portfolio]);
 
   const heroPhotoUrl =
-    customHeroPhotoUrl ??
-    profile?.defaultHeroPortraitUrl ??
+    customHeroPhotoUrl ||
+    profile?.defaultHeroPortraitUrl ||
     FALLBACK_HERO_PORTRAIT;
+
+  const heroPhotoAlt =
+    profile?.heroPhotoAlt ||
+    `${profile?.name || 'Paarth Jaiswal'} in front of a misty forest waterfall`;
 
   const handleDownloadResume = useCallback(() => {
     if (!portfolio) {
       showToast('Portfolio data is still loading...');
       return;
     }
+    const displayName = portfolio.profile?.name || 'Paarth Jaiswal';
+    if (portfolio.profile?.resumeUrl) {
+      const safeUrl = getSafeHref(portfolio.profile.resumeUrl);
+      if (safeUrl !== '#') {
+        window.open(safeUrl, '_blank', 'noopener,noreferrer');
+        showToast(`Opened ${displayName.replace(/\s+/g, '_')}_Resume.pdf`);
+        return;
+      }
+    }
     generateAndDownloadResumePdf(portfolio);
-    showToast(`Downloaded ${portfolio.profile.name.replace(/\s+/g, '_')}_Resume.pdf`);
+    showToast(`Downloaded ${displayName.replace(/\s+/g, '_')}_Resume.pdf`);
   }, [portfolio, showToast]);
 
   const handleCopyEmail = useCallback(async () => {
@@ -206,7 +219,7 @@ export default function App() {
     showToast(`Loaded hero portrait: ${file.name}`);
   };
 
-  const renderPlayground = (type: string, detailed: boolean) => {
+  const renderPlayground = (type: string | null, detailed: boolean) => {
     switch (type) {
       case 'chip8':
         return <Chip8Playground detailed={detailed} />;
@@ -223,6 +236,41 @@ export default function App() {
     }
   };
 
+  const renderProjectPreview = (
+    project: PortfolioBundle['projects']['items'][number],
+    detailed: boolean
+  ) => {
+    if (project.previewType === 'image' && project.previewImageUrl) {
+      return (
+        <div className="overflow-hidden rounded-xl border border-[#606c38]/35 bg-[#18220f]">
+          <img
+            src={project.previewImageUrl}
+            alt={project.title}
+            referrerPolicy="no-referrer"
+            className="h-52 w-full object-cover"
+          />
+        </div>
+      );
+    }
+    if (project.previewType === 'iframe' && project.liveUrl) {
+      const safeLiveUrl = getSafeHref(project.liveUrl);
+      if (safeLiveUrl !== '#') {
+        return (
+          <div className="overflow-hidden rounded-xl border border-[#606c38]/35 bg-[#18220f]">
+            <iframe
+              src={safeLiveUrl}
+              title={project.title}
+              loading="lazy"
+              sandbox="allow-scripts allow-same-origin"
+              className="h-56 w-full border-0"
+            />
+          </div>
+        );
+      }
+    }
+    return renderPlayground(project.playgroundType, detailed);
+  };
+
   return (
     <div className="relative min-h-screen bg-[#18220f] text-[#fefae0]">
       <AmbientGridSpotlight />
@@ -235,7 +283,7 @@ export default function App() {
             href="#top"
             className="text-base font-semibold tracking-tight text-[#fefae0] whitespace-nowrap shrink-0"
           >
-            {profile?.name ?? 'Paarth Jaiswal'}
+            {profile?.name || 'Paarth Jaiswal'}
           </a>
 
           {/* Zone 2: 4 Single-line Nav Links */}
@@ -322,7 +370,7 @@ export default function App() {
           {!heroPhotoFailed ? (
             <img
               src={heroPhotoUrl}
-              alt={`${profile?.name ?? 'Paarth Jaiswal'} in front of a misty forest waterfall`}
+              alt={heroPhotoAlt}
               referrerPolicy="no-referrer"
               onError={() => setHeroPhotoFailed(true)}
               className="h-full w-full object-cover object-[42%_68%] sepia-[12%] contrast-[1.04] brightness-[0.92]"
@@ -361,12 +409,16 @@ export default function App() {
         {/* Calm Floating Callouts Around Faded Portrait Edges */}
         {profile && (
           <>
-            <div className="pointer-events-none absolute right-8 top-20 z-20 hidden rounded-lg border border-[#606c38]/50 bg-[#283618]/80 px-4 py-2 font-mono text-xs text-[#fefae0] backdrop-blur-md lg:block">
-              {profile.heroCallouts.topRight}
-            </div>
-            <div className="pointer-events-none absolute bottom-12 right-8 z-20 hidden rounded-lg border border-[#606c38]/50 bg-[#283618]/80 px-4 py-2 font-mono text-xs text-[#fefae0] backdrop-blur-md lg:block">
-              {profile.heroCallouts.bottomRight}
-            </div>
+            {profile.heroCallouts?.topRight && (
+              <div className="pointer-events-none absolute right-8 top-20 z-20 hidden rounded-lg border border-[#606c38]/50 bg-[#283618]/80 px-4 py-2 font-mono text-xs text-[#fefae0] backdrop-blur-md lg:block">
+                {profile.heroCallouts.topRight}
+              </div>
+            )}
+            {profile.heroCallouts?.bottomRight && (
+              <div className="pointer-events-none absolute bottom-12 right-8 z-20 hidden rounded-lg border border-[#606c38]/50 bg-[#283618]/80 px-4 py-2 font-mono text-xs text-[#fefae0] backdrop-blur-md lg:block">
+                {profile.heroCallouts.bottomRight}
+              </div>
+            )}
           </>
         )}
 
@@ -384,7 +436,7 @@ export default function App() {
                 <div className="inline-flex items-center gap-2 font-mono text-xs tracking-wide text-[#dda15e]">
                   <span aria-hidden="true">●</span>
                   <span>
-                    {profile?.availabilityBanner ??
+                    {profile?.availabilityBanner ||
                       'AVAILABLE FOR FULL-STACK, SYSTEMS & CLOUD/AI ROLES'}
                   </span>
                 </div>
@@ -394,10 +446,10 @@ export default function App() {
                     className="text-4xl font-semibold tracking-tight text-[#fefae0] sm:text-6xl"
                     style={{ textWrap: 'balance' }}
                   >
-                    {profile?.name ?? 'Paarth Jaiswal'}
+                    {profile?.name || 'Paarth Jaiswal'}
                   </h1>
                   <p className="text-lg font-medium leading-snug text-[#dda15e] sm:text-xl">
-                    {profile?.tagline ??
+                    {profile?.tagline ||
                       'Building resilient cloud architectures, low-level systems, and human-centric software.'}
                   </p>
                 </div>
@@ -411,44 +463,54 @@ export default function App() {
                 </p>
 
                 {/* Direct Hero Contact & Social Links: Email, GitHub, LinkedIn */}
-                {profile && (
+                {profile && (profile.email || profile.githubUrl || profile.linkedinUrl) && (
                   <div
                     aria-label="Direct contact and social profiles"
                     className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-y border-[#606c38]/30 py-3.5 text-sm"
                   >
-                    <a
-                      href={getSafeHref(`mailto:${profile.email}`)}
-                      className="inline-flex items-center gap-2 font-mono text-xs text-[#fefae0]/85 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
-                    >
-                      <Mail className="h-3.5 w-3.5 text-[#dda15e]" />
-                      <span>{profile.email}</span>
-                    </a>
-                    <span aria-hidden="true" className="hidden text-[#606c38] sm:inline">
-                      ·
-                    </span>
-                    <a
-                      href={getSafeHref(profile.githubUrl)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-mono text-xs text-[#fefae0]/85 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
-                    >
-                      <Github className="h-3.5 w-3.5 text-[#dda15e]" />
-                      <span>GitHub</span>
-                      <ArrowUpRight className="h-3 w-3 text-[#fefae0]/45" />
-                    </a>
-                    <span aria-hidden="true" className="hidden text-[#606c38] sm:inline">
-                      ·
-                    </span>
-                    <a
-                      href={getSafeHref(profile.linkedinUrl)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-mono text-xs text-[#fefae0]/85 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
-                    >
-                      <Linkedin className="h-3.5 w-3.5 text-[#dda15e]" />
-                      <span>LinkedIn</span>
-                      <ArrowUpRight className="h-3 w-3 text-[#fefae0]/45" />
-                    </a>
+                    {profile.email && (
+                      <a
+                        href={getSafeHref(`mailto:${profile.email}`)}
+                        className="inline-flex items-center gap-2 font-mono text-xs text-[#fefae0]/85 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
+                      >
+                        <Mail className="h-3.5 w-3.5 text-[#dda15e]" />
+                        <span>{profile.email}</span>
+                      </a>
+                    )}
+                    {profile.email && profile.githubUrl && (
+                      <span aria-hidden="true" className="hidden text-[#606c38] sm:inline">
+                        ·
+                      </span>
+                    )}
+                    {profile.githubUrl && (
+                      <a
+                        href={getSafeHref(profile.githubUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs text-[#fefae0]/85 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
+                      >
+                        <Github className="h-3.5 w-3.5 text-[#dda15e]" />
+                        <span>GitHub</span>
+                        <ArrowUpRight className="h-3 w-3 text-[#fefae0]/45" />
+                      </a>
+                    )}
+                    {(profile.email || profile.githubUrl) && profile.linkedinUrl && (
+                      <span aria-hidden="true" className="hidden text-[#606c38] sm:inline">
+                        ·
+                      </span>
+                    )}
+                    {profile.linkedinUrl && (
+                      <a
+                        href={getSafeHref(profile.linkedinUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs text-[#fefae0]/85 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
+                      >
+                        <Linkedin className="h-3.5 w-3.5 text-[#dda15e]" />
+                        <span>LinkedIn</span>
+                        <ArrowUpRight className="h-3 w-3 text-[#fefae0]/45" />
+                      </a>
+                    )}
                   </div>
                 )}
 
@@ -465,7 +527,7 @@ export default function App() {
                   {!heroPhotoFailed && (
                     <img
                       src={heroPhotoUrl}
-                      alt={`${profile?.name ?? 'Paarth Jaiswal'} in front of a misty forest waterfall`}
+                      alt={heroPhotoAlt}
                       referrerPolicy="no-referrer"
                       onError={() => setHeroPhotoFailed(true)}
                       className="h-full w-full object-cover object-[42%_68%] sepia-[12%] contrast-[1.04] brightness-[0.92]"
@@ -640,7 +702,11 @@ export default function App() {
                 const isDimmed = Boolean(activeSkill && !isMatch);
 
                 const spanClasses =
-                  index === projectsList.length - 1 ? 'lg:col-span-2' : '';
+                  project.span === '2x1' || project.span === '2x2'
+                    ? 'lg:col-span-2'
+                    : index === projectsList.length - 1 && !project.span
+                    ? 'lg:col-span-2'
+                    : '';
 
                 return (
                   <BentoCardShell
@@ -651,9 +717,7 @@ export default function App() {
                     isDimmed={isDimmed}
                     className={spanClasses}
                   >
-                    {(detailed) =>
-                      renderPlayground(project.playgroundType, detailed)
-                    }
+                    {(detailed) => renderProjectPreview(project, detailed)}
                   </BentoCardShell>
                 );
               })}
@@ -677,34 +741,39 @@ export default function App() {
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="space-y-2">
               <p className="font-mono text-xs text-[#dda15e]">
-                Direct Engineering Inquiry
+                {profile?.footer?.eyebrow || 'Direct Engineering Inquiry'}
               </p>
               <h2 className="text-xl font-semibold tracking-tight text-[#fefae0] sm:text-2xl">
-                Ready for Full-Stack, Systems &amp; Cloud/AI Roles
+                {profile?.footer?.heading ||
+                  'Ready for Full-Stack, Systems & Cloud/AI Roles'}
               </h2>
               <p className="text-sm text-[#fefae0]/70">
-                Reach out directly at{' '}
-                <span className="font-mono text-[#fefae0]">
-                  {profile?.email ?? 'emailforpaarth69@gmail.com'}
-                </span>{' '}
-                or download the verified PDF dossier.
+                {profile?.footer?.description || (
+                  <>
+                    Reach out directly at{' '}
+                    <span className="font-mono text-[#fefae0]">
+                      {profile?.email || 'emailforpaarth69@gmail.com'}
+                    </span>{' '}
+                    or download the verified PDF dossier.
+                  </>
+                )}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              {profile && (
+              {profile?.email && (
                 <a
                   href={getSafeHref(`mailto:${profile.email}`)}
                   className="inline-flex items-center gap-2 rounded-lg border border-[#606c38]/55 bg-[#18220f]/75 px-4 py-2.5 text-xs font-medium text-[#fefae0] transition-colors hover:border-[#dda15e] whitespace-nowrap shrink-0"
                 >
                   <Mail className="h-3.5 w-3.5 text-[#dda15e]" />
-                  Email Paarth
+                  Email {profile.name ? profile.name.split(' ')[0] : 'Me'}
                 </a>
               )}
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                disabled={!profile}
+                disabled={!profile?.email}
                 className="inline-flex items-center gap-2 rounded-lg border border-[#606c38]/55 bg-[#18220f]/75 px-4 py-2.5 text-xs font-medium text-[#fefae0] transition-colors hover:border-[#dda15e] disabled:opacity-50 whitespace-nowrap shrink-0"
               >
                 <Copy className="h-3.5 w-3.5 text-[#dda15e]" />
@@ -724,28 +793,31 @@ export default function App() {
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#606c38]/30 pt-5 text-xs text-[#fefae0]/50">
             <div className="flex items-center gap-5">
-              <span>© 2026 {profile?.name ?? 'Paarth Jaiswal'}</span>
-              {profile && (
-                <>
-                  <a
-                    href={getSafeHref(profile.githubUrl)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[#fefae0]/70 transition-colors hover:text-[#dda15e]"
-                  >
-                    <Github className="h-3.5 w-3.5" />
-                    GitHub
-                  </a>
-                  <a
-                    href={getSafeHref(profile.linkedinUrl)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[#fefae0]/70 transition-colors hover:text-[#dda15e]"
-                  >
-                    <Linkedin className="h-3.5 w-3.5" />
-                    LinkedIn
-                  </a>
-                </>
+              <span>
+                {profile?.footer?.copyrightText ||
+                  `© 2026 ${profile?.name || 'Paarth Jaiswal'}`}
+              </span>
+              {profile?.githubUrl && (
+                <a
+                  href={getSafeHref(profile.githubUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[#fefae0]/70 transition-colors hover:text-[#dda15e]"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  GitHub
+                </a>
+              )}
+              {profile?.linkedinUrl && (
+                <a
+                  href={getSafeHref(profile.linkedinUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[#fefae0]/70 transition-colors hover:text-[#dda15e]"
+                >
+                  <Linkedin className="h-3.5 w-3.5" />
+                  LinkedIn
+                </a>
               )}
             </div>
             <button
@@ -765,8 +837,8 @@ export default function App() {
         onClose={() => setIsCommandOpen(false)}
         mode={mode}
         activeSkill={activeSkill}
-        profileName={profile?.name ?? 'Paarth Jaiswal'}
-        profileEmail={profile?.email ?? 'emailforpaarth69@gmail.com'}
+        profileName={profile?.name || 'Paarth Jaiswal'}
+        profileEmail={profile?.email || 'emailforpaarth69@gmail.com'}
         commitHash={telemetry?.commitHash ?? '---'}
         availableSkills={availableSkills}
         onToggleMode={() => {
