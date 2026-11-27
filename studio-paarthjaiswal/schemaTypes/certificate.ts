@@ -1,166 +1,74 @@
-import { defineArrayMember, defineField, defineType } from 'sanity';
+import { defineField, defineType } from 'sanity';
 
 export const certificate = defineType({
   name: 'certificate',
   title: 'Certificates',
   type: 'document',
-  groups: [
-    { name: 'details', title: 'Credential Details', default: true },
-    { name: 'verification', title: 'Verification & Deliverables' },
-    { name: 'proof', title: 'Proof & Attachments' },
-  ],
   fields: [
     defineField({
       name: 'title',
       title: 'Certificate Name',
       type: 'string',
-      group: 'details',
-      placeholder: 'AWS Certified Developer Associate (DVA-C03)',
       validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: 'slug',
-      title: 'Slug / Identifier',
-      type: 'slug',
-      group: 'details',
-      options: { source: 'title', maxLength: 96 },
-      description: 'Stable ID for telemetry payloads. Falls back to document ID if omitted.',
     }),
     defineField({
       name: 'issuer',
       title: 'Issuing Organization',
       type: 'string',
-      group: 'details',
-      placeholder: 'Amazon Web Services',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: 'status',
-      title: 'Verification Status',
-      type: 'string',
-      group: 'details',
-      options: {
-        list: [
-          { title: 'Verified', value: 'Verified' },
-          { title: 'In Progress', value: 'In Progress' },
-          { title: 'Completed', value: 'Completed' },
-        ],
-        layout: 'radio',
-      },
-      initialValue: 'Verified',
-    }),
-    defineField({
       name: 'issueDate',
-      title: 'Issue Date',
+      title: 'Issue Date / Status',
       type: 'string',
-      group: 'details',
-      placeholder: 'e.g. Nov 2026 or Prep · Target Dec 2026',
-    }),
-    defineField({
-      name: 'credentialId',
-      title: 'Credential Code / ID',
-      type: 'string',
-      group: 'details',
-      description: 'Badge or certificate code shown in the Vault table and Verification Drawer.',
-      placeholder: 'CREDLY-AWS-101-8842',
-    }),
-    defineField({
-      name: 'skills',
-      title: 'Verified Skills',
-      type: 'array',
-      group: 'details',
-      of: [defineArrayMember({ type: 'string' })],
-      options: { layout: 'tags' },
-      description: 'Skill names linked to the Skill-to-Proof Matrix filter.',
-    }),
-    defineField({
-      name: 'summary',
-      title: 'Credential Summary',
-      type: 'text',
-      rows: 3,
-      group: 'details',
-      description: 'Detailed description shown inside the Credential Verification Drawer.',
-    }),
-    defineField({
-      name: 'actionLabel',
-      title: 'Action Button Label',
-      type: 'string',
-      group: 'details',
-      initialValue: 'Verify Credential',
-      placeholder: 'Verify Credential',
-    }),
-    defineField({
-      name: 'sortOrder',
-      title: 'Display Order',
-      type: 'number',
-      group: 'details',
-      initialValue: 0,
+      placeholder: 'e.g. Nov 2026 or In Progress',
     }),
     defineField({
       name: 'proofType',
-      title: 'Credential Attachment Type',
+      title: 'Credential Type',
       type: 'string',
-      group: 'proof',
       options: {
         list: [
-          { title: 'External Verification Link', value: 'link' },
-          { title: 'Uploaded PDF / Image', value: 'pdf' },
-          { title: 'Both Link & PDF', value: 'both' },
+          { title: 'PDF Only (No Link or ID)', value: 'pdf' },
+          { title: 'Verification Link / ID', value: 'link' },
+          { title: 'Both (PDF + Link / ID)', value: 'both' },
+          { title: 'None / In Progress', value: 'none' },
         ],
         layout: 'radio',
       },
-      initialValue: 'link',
+      initialValue: 'pdf',
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'credentialFile',
+      title: 'Certificate PDF',
+      type: 'file',
+      description: 'Upload the PDF directly here in Sanity Studio. Visitors will only get a read-only view/download link.',
+      options: {
+        accept: '.pdf,image/png,image/jpeg,image/webp',
+      },
+      hidden: ({ document }) =>
+        document?.proofType === 'link' || document?.proofType === 'none',
     }),
     defineField({
       name: 'credentialUrl',
       title: 'Verification URL',
       type: 'url',
-      group: 'proof',
-      description: 'Direct Credly, Coursera, or issuer verification link.',
-      hidden: ({ document }) => document?.proofType === 'pdf',
+      hidden: ({ document }) =>
+        document?.proofType === 'pdf' || document?.proofType === 'none',
     }),
     defineField({
-      name: 'credentialFile',
-      title: 'Certificate PDF or Image',
-      type: 'file',
-      group: 'proof',
-      options: { accept: '.pdf,image/png,image/jpeg,image/webp' },
-      description: 'Uploaded certificate PDF or image displayed in the verification drawer.',
-      hidden: ({ document }) => document?.proofType === 'link',
+      name: 'credentialId',
+      title: 'Credential ID (Optional)',
+      type: 'string',
+      hidden: ({ document }) =>
+        document?.proofType === 'pdf' || document?.proofType === 'none',
     }),
     defineField({
-      name: 'verificationDetails',
-      title: 'Verification Ledger Details',
-      type: 'object',
-      group: 'verification',
-      description: 'Metadata displayed inside the Credential Verification Drawer.',
-      fields: [
-        defineField({
-          name: 'verificationSource',
-          title: 'Verification Ledger Source',
-          type: 'string',
-          placeholder: 'Credly OpenBadges 2.0 Assertion Ledger',
-        }),
-        defineField({
-          name: 'digestSha256',
-          title: 'Assertion Digest (SHA-256)',
-          type: 'string',
-          placeholder: '7c4a8d09ca3762af61e59520943dc264...',
-        }),
-        defineField({
-          name: 'deliverables',
-          title: 'Verified Engineering Deliverables',
-          type: 'array',
-          of: [defineArrayMember({ type: 'string' })],
-        }),
-        defineField({
-          name: 'issuerUrl',
-          title: 'Issuer Registry URL',
-          type: 'url',
-          description: 'Fallback registry URL if Verification URL is not provided.',
-          placeholder: 'https://www.credly.com/',
-        }),
-      ],
+      name: 'sortOrder',
+      title: 'Display Order',
+      type: 'number',
+      initialValue: 0,
     }),
   ],
   orderings: [
@@ -173,14 +81,7 @@ export const certificate = defineType({
   preview: {
     select: {
       title: 'title',
-      issuer: 'issuer',
-      status: 'status',
-    },
-    prepare({ title, issuer, status }) {
-      return {
-        title,
-        subtitle: status ? `${issuer} · ${status}` : issuer,
-      };
+      subtitle: 'issuer',
     },
   },
 });

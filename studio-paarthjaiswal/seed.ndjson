@@ -1,29 +1,6 @@
-{"_id":"skill-cat-languages","_type":"skillCategory","title":"Languages","sortOrder":1}
-{"_id":"skill-cat-frontend-ui","_type":"skillCategory","title":"Frontend & UI","sortOrder":2}
-{"_id":"skill-cat-backend-databases","_type":"skillCategory","title":"Backend & Databases","sortOrder":3}
-{"_id":"skill-cat-cloud-devops-tools","_type":"skillCategory","title":"Cloud, DevOps & Tools","sortOrder":4}
-{"_id":"skill-cat-data-ai-workflows","_type":"skillCategory","title":"Data & AI Workflows","sortOrder":5}
-{"_id":"skill-java","_type":"skill","name":"Java","category":{"_type":"reference","_ref":"skill-cat-languages"},"sortOrder":1}
-{"_id":"skill-typescript","_type":"skill","name":"TypeScript","category":{"_type":"reference","_ref":"skill-cat-languages"},"sortOrder":2}
-{"_id":"skill-javascript","_type":"skill","name":"JavaScript","category":{"_type":"reference","_ref":"skill-cat-languages"},"sortOrder":3}
-{"_id":"skill-sql","_type":"skill","name":"SQL","category":{"_type":"reference","_ref":"skill-cat-languages"},"sortOrder":4}
-{"_id":"skill-nextjs","_type":"skill","name":"Next.js","category":{"_type":"reference","_ref":"skill-cat-frontend-ui"},"sortOrder":5}
-{"_id":"skill-react","_type":"skill","name":"React","category":{"_type":"reference","_ref":"skill-cat-frontend-ui"},"sortOrder":6}
-{"_id":"skill-tailwind-css","_type":"skill","name":"Tailwind CSS","category":{"_type":"reference","_ref":"skill-cat-frontend-ui"},"sortOrder":7}
-{"_id":"skill-html5","_type":"skill","name":"HTML5","category":{"_type":"reference","_ref":"skill-cat-frontend-ui"},"sortOrder":8}
-{"_id":"skill-css3","_type":"skill","name":"CSS3","category":{"_type":"reference","_ref":"skill-cat-frontend-ui"},"sortOrder":9}
-{"_id":"skill-vite","_type":"skill","name":"Vite","category":{"_type":"reference","_ref":"skill-cat-frontend-ui"},"sortOrder":10}
-{"_id":"skill-nodejs","_type":"skill","name":"Node.js","category":{"_type":"reference","_ref":"skill-cat-backend-databases"},"sortOrder":11}
-{"_id":"skill-postgresql","_type":"skill","name":"PostgreSQL","category":{"_type":"reference","_ref":"skill-cat-backend-databases"},"sortOrder":12}
-{"_id":"skill-supabase","_type":"skill","name":"Supabase","category":{"_type":"reference","_ref":"skill-cat-backend-databases"},"sortOrder":13}
-{"_id":"skill-neon","_type":"skill","name":"Neon","category":{"_type":"reference","_ref":"skill-cat-backend-databases"},"sortOrder":14}
-{"_id":"skill-aws","_type":"skill","name":"AWS","category":{"_type":"reference","_ref":"skill-cat-cloud-devops-tools"},"sortOrder":15}
-{"_id":"skill-docker","_type":"skill","name":"Docker","category":{"_type":"reference","_ref":"skill-cat-cloud-devops-tools"},"sortOrder":16}
-{"_id":"skill-linux","_type":"skill","name":"Linux","category":{"_type":"reference","_ref":"skill-cat-cloud-devops-tools"},"sortOrder":17}
-{"_id":"skill-vercel","_type":"skill","name":"Vercel","category":{"_type":"reference","_ref":"skill-cat-cloud-devops-tools"},"sortOrder":18}
-{"_id":"skill-git","_type":"skill","name":"Git","category":{"_type":"reference","_ref":"skill-cat-cloud-devops-tools"},"sortOrder":19}
-{"_id":"skill-github","_type":"skill","name":"GitHub","category":{"_type":"reference","_ref":"skill-cat-cloud-devops-tools"},"sortOrder":20}
-{"_id":"skill-power-bi","_type":"skill","name":"Power BI","category":{"_type":"reference","_ref":"skill-cat-data-ai-workflows"},"sortOrder":21}
-{"_id":"skill-excel","_type":"skill","name":"Excel","category":{"_type":"reference","_ref":"skill-cat-data-ai-workflows"},"sortOrder":22}
-{"_id":"skill-ai-assisted-development","_type":"skill","name":"AI-Assisted Development","category":{"_type":"reference","_ref":"skill-cat-data-ai-workflows"},"sortOrder":23}
-{"_id":"skill-prompt-engineering","_type":"skill","name":"Prompt Engineering","category":{"_type":"reference","_ref":"skill-cat-data-ai-workflows"},"sortOrder":24}
+{"_id":"cert-tcs-digital-offer","_type":"certificate","title":"TCS Digital Offer Letter","issuer":"Tata Consultancy Services","proofType":"pdf","sortOrder":1}
+{"_id":"cert-aws-dva-c03","_type":"certificate","title":"AWS Certified Developer - Associate (DVA-C03)","issuer":"Amazon Web Services","issueDate":"In Progress","proofType":"none","sortOrder":2}
+{"_id":"cert-aws-educate-cloud-101","_type":"certificate","title":"AWS Educate - Introduction to Cloud 101","issuer":"Amazon Web Services","proofType":"link","sortOrder":3}
+{"_id":"cert-ec-council-cybersecurity","_type":"certificate","title":"Cybersecurity Attack & Defense Fundamentals Specialization","issuer":"EC-Council, Coursera","proofType":"link","sortOrder":4}
+{"_id":"cert-nptel-iot","_type":"certificate","title":"Internet of Things: Design Concepts and Use Cases","issuer":"Swayam NPTEL","proofType":"pdf","sortOrder":5}
+{"_id":"cert-bytexl-advanced-trainee","_type":"certificate","title":"Advanced Technical Trainee - Mastered DSA, DBMS, NOS, and modern Full-Stack Web Development","issuer":"byteXL","proofType":"pdf","sortOrder":6}
