@@ -1,48 +1,208 @@
-import { defineField, defineType } from 'sanity';
+import { defineArrayMember, defineField, defineType } from 'sanity';
 
 export const project = defineType({
   name: 'project',
   title: 'Projects',
   type: 'document',
+  groups: [
+    { name: 'overview', title: 'Overview & Layout', default: true },
+    { name: 'hr', title: 'HR Summary' },
+    { name: 'tech', title: 'Technical Deep-Dive' },
+    { name: 'preview', title: 'Interactive Preview & Links' },
+  ],
   fields: [
     defineField({
       name: 'title',
       title: 'Project Title',
       type: 'string',
+      group: 'overview',
+      placeholder: 'Web-Based CHIP-8 Emulator',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: 'githubRepo',
-      title: 'GitHub Repository (owner/repo)',
+      name: 'slug',
+      title: 'Slug / Identifier',
+      type: 'slug',
+      group: 'overview',
+      options: { source: 'title', maxLength: 96 },
+      description: 'Stable ID used in telemetry and API payloads. Falls back to document ID if omitted.',
+    }),
+    defineField({
+      name: 'subtitle',
+      title: 'Category / Subtitle',
       type: 'string',
-      description: 'Example: paarthjaiswal/chip8 — auto-fetches overview from README.md',
-      placeholder: 'paarthjaiswal/repo-name',
+      group: 'overview',
+      description: 'Short monospace category eyebrow shown above the card title.',
+      placeholder: 'Rust + WebAssembly Virtual Machine',
+    }),
+    defineField({
+      name: 'timeframe',
+      title: 'Timeframe',
+      type: 'string',
+      group: 'overview',
+      description: 'Displayed top-right in Overview (HR) mode and in the PDF resume.',
+      placeholder: '2025 or 2024 — 2025',
+    }),
+    defineField({
+      name: 'span',
+      title: 'Bento Grid Span',
+      type: 'string',
+      group: 'overview',
+      description: 'Controls card width in the 2-column Bento grid.',
+      options: {
+        list: [
+          { title: 'Standard (1x1)', value: '1x1' },
+          { title: 'Wide (2x1)', value: '2x1' },
+          { title: 'Featured (2x2)', value: '2x2' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: '1x1',
+    }),
+    defineField({
+      name: 'skills',
+      title: 'Linked Matrix Skills',
+      type: 'array',
+      group: 'overview',
+      of: [defineArrayMember({ type: 'string' })],
+      options: { layout: 'tags' },
+      description: 'Exact skill names matching the Skill-to-Proof Matrix (falls back to Tech Stack if empty).',
+    }),
+    defineField({
+      name: 'techStack',
+      title: 'Tech Stack Tags',
+      type: 'array',
+      group: 'overview',
+      of: [defineArrayMember({ type: 'string' })],
+      options: { layout: 'tags' },
+      description: 'Up to 4 tags rendered in the project card footer and resume PDF.',
+    }),
+    defineField({
+      name: 'sortOrder',
+      title: 'Display Order',
+      type: 'number',
+      group: 'overview',
+      initialValue: 0,
     }),
     defineField({
       name: 'fallbackOverview',
       title: 'Fallback Overview',
       type: 'text',
       rows: 3,
-      description: 'Displayed if the GitHub README fetch fails or no repo is linked.',
+      group: 'hr',
+      description: 'Displayed if the GitHub README fetch fails, no repo is linked, or HR Summary fields are empty.',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: 'techStack',
-      title: 'Tech Stack',
-      type: 'array',
-      of: [{ type: 'string' }],
-      options: { layout: 'tags' },
+      name: 'hrSummary',
+      title: 'HR Summary Details',
+      type: 'object',
+      group: 'hr',
+      description: 'Structured narrative shown on project cards and in the resume PDF.',
+      fields: [
+        defineField({
+          name: 'problem',
+          title: 'Problem Statement',
+          type: 'text',
+          rows: 2,
+          placeholder: 'What bottleneck or limitation existed before this project?',
+        }),
+        defineField({
+          name: 'outcome',
+          title: 'Engineering Outcome',
+          type: 'text',
+          rows: 3,
+          placeholder: 'What did you build and what changed as a result?',
+        }),
+        defineField({
+          name: 'impactMetric',
+          title: 'Headline Impact Metric',
+          type: 'string',
+          placeholder: '60 FPS locked frame pacing · <45 KB WASM binary',
+        }),
+        defineField({
+          name: 'roleFit',
+          title: 'Role Fit Signal',
+          type: 'string',
+          placeholder: 'Demonstrates memory safety, systems architecture, and browser runtime optimization.',
+        }),
+      ],
+    }),
+    defineField({
+      name: 'techSpec',
+      title: 'Technical Deep-Dive Spec',
+      type: 'object',
+      group: 'tech',
+      description: 'Expanded when Deep Spec (Tech) mode is active or "Inspect Interactive Demo" is opened.',
+      fields: [
+        defineField({
+          name: 'architectureFlow',
+          title: 'Architecture Pipeline Nodes',
+          type: 'array',
+          description: 'Ordered step labels connected by arrows.',
+          of: [defineArrayMember({ type: 'string' })],
+        }),
+        defineField({
+          name: 'schemaSnippet',
+          title: 'Schema / Struct / Query Snippet',
+          type: 'text',
+          rows: 3,
+          description: 'Single-line or compact code snippet displayed in monospace.',
+        }),
+        defineField({
+          name: 'benchmarks',
+          title: 'Performance Benchmarks',
+          type: 'array',
+          of: [
+            defineArrayMember({
+              type: 'object',
+              name: 'projectBenchmark',
+              fields: [
+                defineField({
+                  name: 'label',
+                  type: 'string',
+                  placeholder: 'Frame Rate',
+                }),
+                defineField({
+                  name: 'value',
+                  type: 'string',
+                  placeholder: '60.0 FPS',
+                }),
+              ],
+              preview: {
+                select: { title: 'label', subtitle: 'value' },
+              },
+            }),
+          ],
+        }),
+        defineField({
+          name: 'repoCommit',
+          title: 'Reference Commit Hash',
+          type: 'string',
+          placeholder: 'a91c30e',
+        }),
+      ],
+    }),
+    defineField({
+      name: 'githubRepo',
+      title: 'GitHub Repository (owner/repo)',
+      type: 'string',
+      group: 'preview',
+      description: 'Example: paarthjaiswal/chip8 — auto-fetches overview from README.md via /api/readme.',
+      placeholder: 'paarthjaiswal/repo-name',
     }),
     defineField({
       name: 'liveUrl',
       title: 'Live Deployment URL',
       type: 'url',
+      group: 'preview',
       description: 'Used for the external link and as the source when Preview Type is "Live Website Iframe".',
     }),
     defineField({
       name: 'previewType',
       title: 'Mini Preview Type',
       type: 'string',
+      group: 'preview',
       options: {
         list: [
           { title: 'Built-in Interactive Playground', value: 'playground' },
@@ -58,11 +218,13 @@ export const project = defineType({
       name: 'playgroundId',
       title: 'Playground Component',
       type: 'string',
+      group: 'preview',
       options: {
         list: [
           { title: 'CHIP-8 Emulator (chip8)', value: 'chip8' },
           { title: 'Sign Language Pose (cslr)', value: 'cslr' },
-          { title: 'MCP E-Commerce Eval (mcp)', value: 'mcp' },
+          { title: 'MCP E-Commerce & EvalIQ (mcp_evaliq)', value: 'mcp_evaliq' },
+          { title: 'MCP E-Commerce Eval (Legacy: mcp)', value: 'mcp' },
           { title: 'Rents.app Geospatial Map (rents)', value: 'rents' },
           { title: 'Shop-Floor OEE Sparkline (shopfloor)', value: 'shopfloor' },
         ],
@@ -73,14 +235,9 @@ export const project = defineType({
       name: 'previewImage',
       title: 'Preview Screenshot / GIF',
       type: 'image',
+      group: 'preview',
       options: { hotspot: true },
       hidden: ({ document }) => document?.previewType !== 'image',
-    }),
-    defineField({
-      name: 'sortOrder',
-      title: 'Display Order',
-      type: 'number',
-      initialValue: 0,
     }),
   ],
   orderings: [
@@ -93,8 +250,16 @@ export const project = defineType({
   preview: {
     select: {
       title: 'title',
-      subtitle: 'githubRepo',
+      subtitle: 'subtitle',
+      githubRepo: 'githubRepo',
       media: 'previewImage',
+    },
+    prepare({ title, subtitle, githubRepo, media }) {
+      return {
+        title,
+        subtitle: subtitle || githubRepo,
+        media,
+      };
     },
   },
 });
