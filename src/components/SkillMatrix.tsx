@@ -54,13 +54,13 @@ export function SkillMatrix({
             <button
               type="button"
               onClick={() => onSelectSkill(null)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#dda15e]/70 bg-[#283618] px-3.5 py-1.5 font-mono text-xs text-[#dda15e] transition-colors hover:bg-[#606c38]/40"
+              className="inline-flex items-center gap-1.5 rounded-lg border-[1.5px] border-[#dda15e] bg-[#16200d] px-3.5 py-1.5 font-mono text-xs text-[#dda15e] transition-colors hover:bg-[#606c38]/40"
             >
               Filtering by: {activeSkill}
               <X className="h-3.5 w-3.5" />
             </button>
           ) : (
-            <p className="text-sm text-[#fefae0]/65">
+            <p className="text-sm text-[#fefae0]/75">
               {skillsData?.section.helperText ??
                 'Select any technology to highlight matching projects and credentials.'}
             </p>
@@ -73,12 +73,12 @@ export function SkillMatrix({
           {[0, 1, 2].map((idx) => (
             <div
               key={idx}
-              className="h-40 animate-pulse rounded-2xl border border-[#606c38]/30 bg-[#283618]/50 p-7"
+              className="h-40 animate-pulse rounded-2xl border-[1.5px] border-[#82934e]/45 bg-[#16200d]/70 p-7"
             />
           ))}
         </div>
       ) : categories.length === 0 ? (
-        <div className="rounded-2xl border border-[#606c38]/35 bg-[#283618]/60 p-8 text-center text-sm text-[#fefae0]/65">
+        <div className="rounded-2xl border-[1.5px] border-[#82934e]/60 bg-[#16200d]/85 p-8 text-center text-sm text-[#fefae0]/75">
           No skill categories returned from <code className="font-mono text-[#dda15e]">/api/skills</code>.
         </div>
       ) : (
@@ -86,7 +86,7 @@ export function SkillMatrix({
           {categories.map((category) => (
             <div
               key={category.id}
-              className="rounded-2xl border border-[#606c38]/35 bg-[#283618]/75 p-7 backdrop-blur-md"
+              className="rounded-2xl border-[1.5px] border-[#82934e]/65 bg-[#16200d]/90 p-7 shadow-lg shadow-black/40 backdrop-blur-md"
             >
               <h3 className="mb-4 text-base font-medium tracking-tight text-[#fefae0]">
                 {category.title}
@@ -103,16 +103,16 @@ export function SkillMatrix({
                       title={category.proficiencies?.[skill]}
                       onClick={() => onSelectSkill(isSelected ? null : skill)}
                       aria-pressed={isSelected}
-                      className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      className={`inline-flex items-center gap-2 rounded-lg border-[1.5px] px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                         isSelected
-                          ? 'border-[#dda15e] bg-[#dda15e]/15 text-[#dda15e]'
-                          : 'border-[#606c38]/60 bg-[#283618] text-[#fefae0]/85 hover:border-[#dda15e]/60 hover:text-[#fefae0]'
+                          ? 'border-[#dda15e] bg-[#dda15e]/20 text-[#dda15e]'
+                          : 'border-[#82934e]/75 bg-[#0d1407]/85 text-[#fefae0]/95 hover:border-[#dda15e] hover:text-[#fefae0]'
                       }`}
                     >
                       <span>{skill}</span>
                       <span
                         className={`font-mono text-[10px] tabular-nums ${
-                          isSelected ? 'text-[#dda15e]' : 'text-[#fefae0]/45'
+                          isSelected ? 'text-[#dda15e]' : 'text-[#fefae0]/65'
                         }`}
                       >
                         {projectCount}P/{credCount}C

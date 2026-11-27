@@ -46,12 +46,12 @@ export function BentoCardShell({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-[#283618]/75 p-7 backdrop-blur-md transition-[opacity,border-color,transform] duration-200 sm:p-8 ${
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border-[1.5px] bg-[#16200d]/90 p-7 shadow-lg shadow-black/40 backdrop-blur-md transition-[opacity,border-color,transform] duration-200 sm:p-8 ${
         isDimmed
-          ? 'border-[#606c38]/20 opacity-30'
+          ? 'border-[#606c38]/30 opacity-30'
           : isHighlighted
-          ? 'border-[#dda15e]/80 opacity-100'
-          : 'border-[#606c38]/35 hover:border-[#dda15e]/60 opacity-100'
+          ? 'border-[#dda15e] ring-1 ring-[#dda15e]/40 opacity-100'
+          : 'border-[#82934e]/65 hover:border-[#dda15e] opacity-100'
       } ${className}`}
     >
       {/* Warm ochre 1px cursor border illumination */}
@@ -85,7 +85,7 @@ export function BentoCardShell({
               )
             ) : (
               project.timeframe && (
-                <span className="font-mono text-xs text-[#fefae0]/45 tabular-nums">
+                <span className="font-mono text-xs text-[#fefae0]/65 tabular-nums">
                   {project.timeframe}
                 </span>
               )
@@ -98,7 +98,7 @@ export function BentoCardShell({
         </h3>
 
         {(project.hrSummary.problem || project.hrSummary.outcome) && (
-          <p className="text-sm leading-relaxed text-[#fefae0]/75 sm:text-[15px]">
+          <p className="text-sm leading-relaxed text-[#fefae0]/85 sm:text-[15px]">
             {[project.hrSummary.problem, project.hrSummary.outcome]
               .filter(Boolean)
               .join(' ')}
@@ -121,17 +121,17 @@ export function BentoCardShell({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 mb-5 space-y-3 border-t border-[#606c38]/35 pt-5"
+              className="relative z-10 mb-5 space-y-3 border-t-[1.5px] border-[#82934e]/45 pt-5"
             >
               {/* Architecture Node Flow */}
               {project.techSpec.architectureFlow.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[#fefae0]/85">
+                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[#fefae0]/90">
                   {project.techSpec.architectureFlow.map((node, idx) => (
                     <span
                       key={`${node}-${idx}`}
                       className="inline-flex items-center gap-1.5"
                     >
-                      <span className="rounded-md border border-[#606c38]/45 bg-[#18220f]/80 px-2.5 py-1 text-[#fefae0]">
+                      <span className="rounded-md border-[1.5px] border-[#82934e]/65 bg-[#0d1407]/95 px-2.5 py-1 text-[#fefae0]">
                         {node}
                       </span>
                       {idx < project.techSpec.architectureFlow.length - 1 && (
@@ -144,7 +144,7 @@ export function BentoCardShell({
 
               {/* Schema / Struct Snippet */}
               {project.techSpec.schemaSnippet && (
-                <div className="overflow-x-auto rounded-lg border border-[#606c38]/35 bg-[#18220f]/90 px-3 py-2.5 font-mono text-[11px] leading-relaxed text-[#fefae0]/70">
+                <div className="overflow-x-auto rounded-lg border-[1.5px] border-[#82934e]/60 bg-[#0d1407]/95 px-3 py-2.5 font-mono text-[11px] leading-relaxed text-[#fefae0]/85">
                   <code>{project.techSpec.schemaSnippet}</code>
                 </div>
               )}
@@ -157,7 +157,7 @@ export function BentoCardShell({
                       key={b._key ?? `${b.label}-${idx}`}
                       className="flex items-baseline gap-1.5"
                     >
-                      <span className="text-[#fefae0]/50">{b.label}:</span>
+                      <span className="text-[#fefae0]/65">{b.label}:</span>
                       <span className="font-mono font-medium text-[#dda15e] tabular-nums">
                         {b.value}
                       </span>
@@ -169,13 +169,13 @@ export function BentoCardShell({
           )}
       </AnimatePresence>
 
-      {/* Card Footer: Up to 4 clean #606c38 stack tags + Inspect Interactive Demo toggle */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#606c38]/30 pt-4">
+      {/* Card Footer: Up to 4 clean stack tags + Inspect Interactive Demo toggle */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t-[1.5px] border-[#82934e]/45 pt-4">
         <div className="flex flex-wrap items-center gap-2">
           {project.stackTags.slice(0, 4).map((tag) => (
             <span
               key={tag}
-              className="rounded-md border border-[#606c38]/55 bg-[#606c38]/25 px-2.5 py-1 font-mono text-[11px] text-[#fefae0]/85"
+              className="rounded-md border-[1.5px] border-[#82934e]/75 bg-[#606c38]/35 px-2.5 py-1 font-mono text-[11px] text-[#fefae0]/95"
             >
               {tag}
             </span>

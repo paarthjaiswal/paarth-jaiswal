@@ -28,10 +28,10 @@ export function CredentialsVault({
         return (
           <div key={col.key} className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] text-[#fefae0]/45 tabular-nums">
+              <span className="font-mono text-[11px] text-[#fefae0]/65 tabular-nums">
                 {cell.code}
               </span>
-              <span aria-hidden="true" className="text-[#606c38]">
+              <span aria-hidden="true" className="text-[#82934e]">
                 ·
               </span>
               <span
@@ -55,8 +55,8 @@ export function CredentialsVault({
         const cell = cred.columns.issuerAndSkills;
         return (
           <div key={col.key} className="space-y-1.5">
-            <div className="text-xs text-[#fefae0]/75">{cell.issuer}</div>
-            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[#fefae0]/45">
+            <div className="text-xs text-[#fefae0]/85">{cell.issuer}</div>
+            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[#fefae0]/65">
               {cell.skills.map((sk, idx) => (
                 <span
                   key={sk}
@@ -79,7 +79,7 @@ export function CredentialsVault({
         return (
           <div
             key={col.key}
-            className="font-mono text-xs tabular-nums text-[#fefae0]/65"
+            className="font-mono text-xs tabular-nums text-[#fefae0]/75"
           >
             {cred.columns.issueDate}
           </div>
@@ -92,7 +92,7 @@ export function CredentialsVault({
             <button
               type="button"
               onClick={() => onVerify(cred)}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#606c38]/55 bg-[#18220f]/75 px-3.5 py-1.5 text-xs font-medium text-[#fefae0] transition-colors hover:border-[#dda15e] hover:text-[#dda15e] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 rounded-lg border-[1.5px] border-[#82934e]/80 bg-[#0d1407]/90 px-3.5 py-1.5 text-xs font-medium text-[#fefae0] transition-colors hover:border-[#dda15e] hover:text-[#dda15e] whitespace-nowrap shrink-0"
             >
               {cell.label}
               <ArrowUpRight className="h-3.5 w-3.5 text-[#dda15e]" />
@@ -127,16 +127,16 @@ export function CredentialsVault({
           </h2>
         </div>
 
-        <span className="font-mono text-xs tabular-nums text-[#fefae0]/45">
+        <span className="font-mono text-xs tabular-nums text-[#fefae0]/65">
           {certificationsData?.section.recordCountLabel ??
             `${credentials.length} verified records`}
         </span>
       </div>
 
       {/* Dynamic 4-Column Tabular Ledger driven by /api/certifications */}
-      <div className="overflow-hidden rounded-2xl border border-[#606c38]/35 bg-[#283618]/75 backdrop-blur-md">
+      <div className="overflow-hidden rounded-2xl border-[1.5px] border-[#82934e]/65 bg-[#16200d]/90 shadow-lg shadow-black/40 backdrop-blur-md">
         {columns.length > 0 && (
-          <div className="hidden grid-cols-[1.6fr_1.1fr_0.85fr_auto] items-center gap-6 border-b border-[#606c38]/35 bg-[#18220f]/60 px-6 py-3.5 font-mono text-[11px] text-[#fefae0]/50 lg:grid">
+          <div className="hidden grid-cols-[1.6fr_1.1fr_0.85fr_auto] items-center gap-6 border-b-[1.5px] border-[#82934e]/50 bg-[#0d1407]/85 px-6 py-3.5 font-mono text-[11px] text-[#fefae0]/70 lg:grid">
             {columns.map((col) => (
               <span
                 key={col.key}
@@ -149,21 +149,21 @@ export function CredentialsVault({
         )}
 
         {loading ? (
-          <div className="divide-y divide-[#606c38]/25">
+          <div className="divide-y divide-[#82934e]/35">
             {[0, 1, 2, 3].map((idx) => (
               <div
                 key={idx}
-                className="h-20 animate-pulse bg-[#283618]/40 px-6 py-5"
+                className="h-20 animate-pulse bg-[#16200d]/60 px-6 py-5"
               />
             ))}
           </div>
         ) : credentials.length === 0 ? (
-          <div className="px-6 py-10 text-center text-sm text-[#fefae0]/65">
+          <div className="px-6 py-10 text-center text-sm text-[#fefae0]/75">
             No certifications returned from{' '}
             <code className="font-mono text-[#dda15e]">/api/certifications</code>.
           </div>
         ) : (
-          <div className="divide-y divide-[#606c38]/25">
+          <div className="divide-y divide-[#82934e]/40">
             {credentials.map((cred) => {
               const matches =
                 !activeSkill || cred.skills.includes(activeSkill);

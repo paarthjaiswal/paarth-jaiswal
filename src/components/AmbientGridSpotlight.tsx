@@ -46,14 +46,14 @@ export function AmbientGridSpotlight() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-gradient-to-b from-[#18220f] via-[#1c2812] to-[#283618]/85"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-gradient-to-b from-[#0b1106] via-[#0f1708] to-[#15200c]"
     >
       {/* Subtle olive architectural 1px grid */}
       <div
         className="absolute inset-0"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(96, 108, 56, 0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(96, 108, 56, 0.09) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(130, 147, 78, 0.11) 1px, transparent 1px), linear-gradient(to bottom, rgba(130, 147, 78, 0.11) 1px, transparent 1px)',
           backgroundSize: '96px 96px',
         }}
       />

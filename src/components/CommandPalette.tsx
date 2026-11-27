@@ -256,7 +256,7 @@ export function CommandPalette({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.14 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#18220f]/80 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#0d1407]/85 backdrop-blur-sm"
           />
 
           <motion.div
@@ -265,9 +265,9 @@ export function CommandPalette({
             exit={{ opacity: 0, scale: 0.98, y: -8 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             onKeyDown={handleKeyDown}
-            className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-[#606c38]/55 bg-[#283618]/95 shadow-2xl backdrop-blur-md"
+            className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border-[1.5px] border-[#82934e]/75 bg-[#16200d]/95 shadow-2xl shadow-black/60 backdrop-blur-md"
           >
-            <div className="flex items-center gap-3 border-b border-[#606c38]/35 px-4 py-3.5">
+            <div className="flex items-center gap-3 border-b-[1.5px] border-[#82934e]/50 px-4 py-3.5">
               <Search className="h-4 w-4 shrink-0 text-[#dda15e]" />
               <input
                 ref={inputRef}
@@ -320,7 +320,7 @@ export function CommandPalette({
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-[#606c38]/35 bg-[#18220f]/75 px-4 py-2.5 font-mono text-[11px] text-[#fefae0]/50">
+            <div className="flex items-center justify-between border-t-[1.5px] border-[#82934e]/50 bg-[#0d1407]/90 px-4 py-2.5 font-mono text-[11px] text-[#fefae0]/65">
               <span>↑↓ Navigate · ↵ Execute</span>
               <span>ESC Close</span>
             </div>

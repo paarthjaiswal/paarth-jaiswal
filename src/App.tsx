@@ -243,11 +243,11 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#18220f] text-[#fefae0]">
+    <div className="relative min-h-screen bg-[#0d1407] text-[#fefae0]">
       <AmbientGridSpotlight />
 
       {/* Clean 3-Zone Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#606c38]/35 bg-[#283618]/75 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b-2 border-[#82934e]/55 bg-[#16200d]/90 backdrop-blur-md shadow-md shadow-black/35">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-5 py-3.5 sm:px-8">
           {/* Zone 1: Single-line Wordmark */}
           <a
@@ -310,10 +310,10 @@ export default function App() {
                   ? 'Switch to Deep Spec (Tech) mode'
                   : 'Switch to Overview (HR) mode'
               }
-              className={`inline-flex items-center justify-center rounded-lg border p-2 transition-colors ${
+              className={`inline-flex items-center justify-center rounded-lg border-[1.5px] p-2 transition-colors ${
                 mode === 'tech'
-                  ? 'border-[#dda15e] bg-[#dda15e] text-[#18220f]'
-                  : 'border-[#606c38]/55 bg-[#18220f]/75 text-[#fefae0]/85 hover:border-[#dda15e] hover:text-[#dda15e]'
+                  ? 'border-[#dda15e] bg-[#dda15e] text-[#0d1407]'
+                  : 'border-[#82934e]/80 bg-[#0d1407]/90 text-[#fefae0] hover:border-[#dda15e] hover:text-[#dda15e]'
               }`}
             >
               {mode === 'tech' ? (
@@ -349,7 +349,7 @@ export default function App() {
       {/* Atmospheric Blended Hero Portrait Section */}
       <section
         id="top"
-        className="relative z-10 flex min-h-[82vh] items-center overflow-hidden border-b border-[#606c38]/25"
+        className="relative z-10 flex min-h-[82vh] items-center overflow-hidden border-b-2 border-[#82934e]/45"
       >
         {/* Right-Aligned Blended Portrait Container with Multi-Edge Feathering */}
         <div
@@ -370,26 +370,26 @@ export default function App() {
               className="h-full w-full object-cover object-[42%_68%] sepia-[12%] contrast-[1.04] brightness-[0.92]"
             />
           ) : (
-            <div className="h-full w-full bg-gradient-to-br from-[#283618] via-[#606c38]/40 to-[#18220f]" />
+            <div className="h-full w-full bg-gradient-to-br from-[#16200d] via-[#606c38]/40 to-[#0d1407]" />
           )}
 
           {/* Edge Feathering Overlays */}
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#18220f] via-[#18220f]/75 to-transparent" />
-          <div className="absolute inset-y-0 left-0 w-36 bg-gradient-to-r from-[#18220f] via-[#18220f]/60 to-transparent" />
-          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#18220f]/80 via-[#18220f]/25 to-transparent" />
-          <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#18220f]/80 via-[#18220f]/25 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0d1407] via-[#0d1407]/80 to-transparent" />
+          <div className="absolute inset-y-0 left-0 w-36 bg-gradient-to-r from-[#0d1407] via-[#0d1407]/65 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0d1407]/85 via-[#0d1407]/30 to-transparent" />
+          <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#0d1407]/85 via-[#0d1407]/30 to-transparent" />
         </div>
 
         {/* Calm Floating Callouts Around Faded Portrait Edges */}
         {profile && (
           <>
             {profile.heroCallouts?.topRight && (
-              <div className="pointer-events-none absolute right-8 top-20 z-20 hidden rounded-lg border border-[#606c38]/50 bg-[#283618]/80 px-4 py-2 font-mono text-xs text-[#fefae0] backdrop-blur-md lg:block">
+              <div className="pointer-events-none absolute right-8 top-20 z-20 hidden rounded-lg border-[1.5px] border-[#82934e]/75 bg-[#16200d]/90 px-4 py-2 font-mono text-xs text-[#fefae0] shadow-lg shadow-black/40 backdrop-blur-md lg:block">
                 {profile.heroCallouts.topRight}
               </div>
             )}
             {profile.heroCallouts?.bottomRight && (
-              <div className="pointer-events-none absolute bottom-12 right-8 z-20 hidden rounded-lg border border-[#606c38]/50 bg-[#283618]/80 px-4 py-2 font-mono text-xs text-[#fefae0] backdrop-blur-md lg:block">
+              <div className="pointer-events-none absolute bottom-12 right-8 z-20 hidden rounded-lg border-[1.5px] border-[#82934e]/75 bg-[#16200d]/90 px-4 py-2 font-mono text-xs text-[#fefae0] shadow-lg shadow-black/40 backdrop-blur-md lg:block">
                 {profile.heroCallouts.bottomRight}
               </div>
             )}
@@ -401,9 +401,9 @@ export default function App() {
           <div className="max-w-xl space-y-6">
             {loading && !profile ? (
               <div className="space-y-4">
-                <div className="h-4 w-64 animate-pulse rounded bg-[#283618]" />
-                <div className="h-14 w-80 animate-pulse rounded bg-[#283618]" />
-                <div className="h-24 w-full animate-pulse rounded bg-[#283618]/80" />
+                <div className="h-4 w-64 animate-pulse rounded bg-[#16200d]" />
+                <div className="h-14 w-80 animate-pulse rounded bg-[#16200d]" />
+                <div className="h-24 w-full animate-pulse rounded bg-[#16200d]/80" />
               </div>
             ) : (
               <>
@@ -428,7 +428,7 @@ export default function App() {
                   </p>
                 </div>
 
-                <p className="text-lg leading-relaxed text-[#fefae0]/75">
+                <p className="text-lg leading-relaxed text-[#fefae0]/85">
                   {profile
                     ? mode === 'hr'
                       ? profile.summaryHr
@@ -440,19 +440,19 @@ export default function App() {
                 {profile && (profile.email || profile.githubUrl || profile.linkedinUrl) && (
                   <div
                     aria-label="Direct contact and social profiles"
-                    className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-y border-[#606c38]/30 py-3.5 text-sm"
+                    className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-y-[1.5px] border-[#82934e]/55 py-3.5 text-sm"
                   >
                     {profile.email && (
                       <a
                         href={getSafeHref(`mailto:${profile.email}`)}
-                        className="inline-flex items-center gap-2 font-mono text-xs text-[#fefae0]/85 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-2 font-mono text-xs text-[#fefae0]/95 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
                       >
                         <Mail className="h-3.5 w-3.5 text-[#dda15e]" />
                         <span>{profile.email}</span>
                       </a>
                     )}
                     {profile.email && profile.githubUrl && (
-                      <span aria-hidden="true" className="hidden text-[#606c38] sm:inline">
+                      <span aria-hidden="true" className="hidden text-[#82934e] sm:inline">
                         ·
                       </span>
                     )}
@@ -461,15 +461,15 @@ export default function App() {
                         href={getSafeHref(profile.githubUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 font-mono text-xs text-[#fefae0]/85 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs text-[#fefae0]/95 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
                       >
                         <Github className="h-3.5 w-3.5 text-[#dda15e]" />
                         <span>GitHub</span>
-                        <ArrowUpRight className="h-3 w-3 text-[#fefae0]/45" />
+                        <ArrowUpRight className="h-3 w-3 text-[#fefae0]/65" />
                       </a>
                     )}
                     {(profile.email || profile.githubUrl) && profile.linkedinUrl && (
-                      <span aria-hidden="true" className="hidden text-[#606c38] sm:inline">
+                      <span aria-hidden="true" className="hidden text-[#82934e] sm:inline">
                         ·
                       </span>
                     )}
@@ -478,11 +478,11 @@ export default function App() {
                         href={getSafeHref(profile.linkedinUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 font-mono text-xs text-[#fefae0]/85 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs text-[#fefae0]/95 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
                       >
                         <Linkedin className="h-3.5 w-3.5 text-[#dda15e]" />
                         <span>LinkedIn</span>
-                        <ArrowUpRight className="h-3 w-3 text-[#fefae0]/45" />
+                        <ArrowUpRight className="h-3 w-3 text-[#fefae0]/65" />
                       </a>
                     )}
                   </div>
@@ -507,7 +507,7 @@ export default function App() {
                       className="h-full w-full object-cover object-[42%_68%] sepia-[12%] contrast-[1.04] brightness-[0.92]"
                     />
                   )}
-                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#18220f] to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0d1407] to-transparent" />
                 </div>
 
                 {/* Clean Action Row */}
@@ -516,7 +516,7 @@ export default function App() {
                     type="button"
                     onClick={handleDownloadResume}
                     disabled={!portfolio}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#bc6c25] px-5 py-2.5 text-sm font-semibold text-[#fefae0] transition-colors hover:bg-[#dda15e] hover:text-[#18220f] disabled:opacity-50 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-lg border-[1.5px] border-[#dda15e]/65 bg-[#bc6c25] px-5 py-2.5 text-sm font-semibold text-[#fefae0] shadow-md shadow-black/30 transition-colors hover:bg-[#dda15e] hover:text-[#0d1407] disabled:opacity-50 whitespace-nowrap shrink-0"
                   >
                     Download Resume
                     <ArrowUpRight className="h-4 w-4" />
@@ -524,7 +524,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => handleJumpTo('projects')}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#606c38] bg-[#283618]/75 px-4 py-2.5 text-sm font-medium text-[#fefae0] backdrop-blur-md transition-colors hover:border-[#dda15e] hover:text-[#dda15e] whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-2 rounded-lg border-[1.5px] border-[#82934e]/85 bg-[#16200d]/90 px-4 py-2.5 text-sm font-medium text-[#fefae0] backdrop-blur-md transition-colors hover:border-[#dda15e] hover:text-[#dda15e] whitespace-nowrap shrink-0"
                   >
                     Explore Work
                   </button>
@@ -532,7 +532,7 @@ export default function App() {
                     type="button"
                     onClick={handleCopyEmail}
                     disabled={!profile}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#606c38]/45 bg-[#283618]/50 px-4 py-2.5 text-sm font-medium text-[#fefae0]/85 backdrop-blur-md transition-colors hover:border-[#dda15e]/60 hover:text-[#fefae0] disabled:opacity-50 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-2 rounded-lg border-[1.5px] border-[#82934e]/75 bg-[#16200d]/75 px-4 py-2.5 text-sm font-medium text-[#fefae0]/95 backdrop-blur-md transition-colors hover:border-[#dda15e] hover:text-[#fefae0] disabled:opacity-50 whitespace-nowrap shrink-0"
                   >
                     <Copy className="h-3.5 w-3.5 text-[#dda15e]" />
                     Copy Email
@@ -580,7 +580,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveSkill(null)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#dda15e]/70 bg-[#283618] px-3.5 py-1.5 font-mono text-xs text-[#dda15e] transition-colors hover:bg-[#606c38]/40"
+                className="inline-flex items-center gap-1.5 rounded-lg border-[1.5px] border-[#dda15e] bg-[#16200d] px-3.5 py-1.5 font-mono text-xs text-[#dda15e] transition-colors hover:bg-[#606c38]/40"
               >
                 Active Filter: {activeSkill}
                 <X className="h-3.5 w-3.5" />
@@ -593,12 +593,12 @@ export default function App() {
               {[0, 1, 2, 3].map((idx) => (
                 <div
                   key={idx}
-                  className="h-80 animate-pulse rounded-2xl border border-[#606c38]/30 bg-[#283618]/50 p-8"
+                  className="h-80 animate-pulse rounded-2xl border-[1.5px] border-[#82934e]/45 bg-[#16200d]/70 p-8"
                 />
               ))}
             </div>
           ) : projectsList.length === 0 ? (
-            <div className="rounded-2xl border border-[#606c38]/35 bg-[#283618]/60 p-8 text-center text-sm text-[#fefae0]/65">
+            <div className="rounded-2xl border-[1.5px] border-[#82934e]/60 bg-[#16200d]/85 p-8 text-center text-sm text-[#fefae0]/75">
               No projects returned from{' '}
               <code className="font-mono text-[#dda15e]">/api/projects</code>.
             </div>
@@ -645,7 +645,7 @@ export default function App() {
         {/* Contact & Footer Section */}
         <footer
           id="contact"
-          className="scroll-mt-24 rounded-2xl border border-[#606c38]/35 bg-[#283618]/75 p-7 backdrop-blur-md sm:p-10"
+          className="scroll-mt-24 rounded-2xl border-[1.5px] border-[#82934e]/65 bg-[#16200d]/90 p-7 shadow-xl shadow-black/40 backdrop-blur-md sm:p-10"
         >
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="space-y-2">
@@ -656,7 +656,7 @@ export default function App() {
                 {profile?.footer?.heading ||
                   'Ready for Full-Stack, Systems & Cloud/AI Roles'}
               </h2>
-              <p className="text-sm text-[#fefae0]/70">
+              <p className="text-sm text-[#fefae0]/80">
                 {profile?.footer?.description || (
                   <>
                     Reach out directly at{' '}
@@ -673,7 +673,7 @@ export default function App() {
               {profile?.email && (
                 <a
                   href={getSafeHref(`mailto:${profile.email}`)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#606c38]/55 bg-[#18220f]/75 px-4 py-2.5 text-xs font-medium text-[#fefae0] transition-colors hover:border-[#dda15e] whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 rounded-lg border-[1.5px] border-[#82934e]/80 bg-[#0d1407]/90 px-4 py-2.5 text-xs font-medium text-[#fefae0] transition-colors hover:border-[#dda15e] whitespace-nowrap shrink-0"
                 >
                   <Mail className="h-3.5 w-3.5 text-[#dda15e]" />
                   Email {profile.name ? profile.name.split(' ')[0] : 'Me'}
@@ -683,7 +683,7 @@ export default function App() {
                 type="button"
                 onClick={handleCopyEmail}
                 disabled={!profile?.email}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#606c38]/55 bg-[#18220f]/75 px-4 py-2.5 text-xs font-medium text-[#fefae0] transition-colors hover:border-[#dda15e] disabled:opacity-50 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 rounded-lg border-[1.5px] border-[#82934e]/80 bg-[#0d1407]/90 px-4 py-2.5 text-xs font-medium text-[#fefae0] transition-colors hover:border-[#dda15e] disabled:opacity-50 whitespace-nowrap shrink-0"
               >
                 <Copy className="h-3.5 w-3.5 text-[#dda15e]" />
                 Copy Email
@@ -692,7 +692,7 @@ export default function App() {
                 type="button"
                 onClick={handleDownloadResume}
                 disabled={!portfolio}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#bc6c25] px-4 py-2.5 text-xs font-semibold text-[#fefae0] transition-colors hover:bg-[#dda15e] hover:text-[#18220f] disabled:opacity-50 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 rounded-lg border-[1.5px] border-[#dda15e]/65 bg-[#bc6c25] px-4 py-2.5 text-xs font-semibold text-[#fefae0] transition-colors hover:bg-[#dda15e] hover:text-[#0d1407] disabled:opacity-50 whitespace-nowrap shrink-0"
               >
                 <FileDown className="h-3.5 w-3.5" />
                 Resume PDF
@@ -700,7 +700,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#606c38]/30 pt-5 text-xs text-[#fefae0]/50">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t-[1.5px] border-[#82934e]/45 pt-5 text-xs text-[#fefae0]/70">
             <div className="flex items-center gap-5">
               <span>
                 {profile?.footer?.copyrightText ||
@@ -711,7 +711,7 @@ export default function App() {
                   href={getSafeHref(profile.githubUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[#fefae0]/70 transition-colors hover:text-[#dda15e]"
+                  className="inline-flex items-center gap-1 text-[#fefae0]/85 transition-colors hover:text-[#dda15e]"
                 >
                   <Github className="h-3.5 w-3.5" />
                   GitHub
@@ -722,7 +722,7 @@ export default function App() {
                   href={getSafeHref(profile.linkedinUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[#fefae0]/70 transition-colors hover:text-[#dda15e]"
+                  className="inline-flex items-center gap-1 text-[#fefae0]/85 transition-colors hover:text-[#dda15e]"
                 >
                   <Linkedin className="h-3.5 w-3.5" />
                   LinkedIn
@@ -732,7 +732,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsTelemetryOpen(true)}
-              className="font-mono text-[11px] text-[#fefae0]/65 transition-colors hover:text-[#dda15e]"
+              className="font-mono text-[11px] text-[#fefae0]/80 transition-colors hover:text-[#dda15e]"
             >
               Inspect Live API JSON ({telemetry?.commitHash ?? '---'})
             </button>
@@ -791,7 +791,7 @@ export default function App() {
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             role="status"
             aria-live="polite"
-            className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-lg border border-[#606c38]/60 bg-[#283618]/95 px-4 py-2.5 font-mono text-xs text-[#fefae0] shadow-xl backdrop-blur-md"
+            className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-lg border-[1.5px] border-[#dda15e]/75 bg-[#16200d]/95 px-4 py-2.5 font-mono text-xs text-[#fefae0] shadow-xl backdrop-blur-md"
           >
             <Check className="h-3.5 w-3.5 text-[#dda15e]" />
             <span>{toastMessage}</span>

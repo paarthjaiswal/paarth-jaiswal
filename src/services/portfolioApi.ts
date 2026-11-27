@@ -78,12 +78,12 @@ export const PORTFOLIO_QUERY = /* groq */ `{
       pipeline
     }
   },
-  "skills": *[_type == "skill"] | order(categoryOrder asc, sortOrder asc) {
+  "skills": *[_type == "skill"] | order(coalesce(category->sortOrder, 999) asc, sortOrder asc) {
     _id,
     name,
-    category,
+    "category": coalesce(category->title, select(category._type == "reference" => "Other", category), "Other"),
     proficiency,
-    categoryOrder,
+    "categoryOrder": coalesce(category->sortOrder, 999),
     sortOrder
   },
   "projects": *[_type == "project"] | order(sortOrder asc) {
@@ -195,9 +195,9 @@ interface SanityProfileRaw {
 
 interface SanitySkillRaw {
   _id: string;
-  name?: string | null;
-  category?: string | null;
-  proficiency?: string | null;
+  name?: unknown;
+  category?: unknown;
+  proficiency?: unknown;
   categoryOrder?: number | null;
   sortOrder?: number | null;
 }
@@ -271,10 +271,25 @@ const DEFAULT_CERTIFICATION_COLUMNS: CertificationColumn[] = [
   { key: 'action', label: 'Action', align: 'right' },
 ];
 
-function extractHandleFromUrl(url?: string | null): string {
-  if (!url) return '';
+function safeTrim(value: unknown, fallback = ''): string {
+  return typeof value === 'string' ? value.trim() : fallback;
+}
+
+function safeOptionalTrim(value: unknown): string | undefined {
+  const trimmed = safeTrim(value);
+  return trimmed || undefined;
+}
+
+function safeStringArray(values: unknown): string[] {
+  if (!Array.isArray(values)) return [];
+  return values.map((v) => safeTrim(v)).filter(Boolean);
+}
+
+function extractHandleFromUrl(url?: unknown): string {
+  const safeUrl = safeTrim(url);
+  if (!safeUrl) return '';
   try {
-    const pathname = new URL(url).pathname.replace(/^\/+|\/+$/g, '');
+    const pathname = new URL(safeUrl).pathname.replace(/^\/+|\/+$/g, '');
     const parts = pathname.split('/').filter(Boolean);
     return parts[parts.length - 1] ?? '';
   } catch {
@@ -282,88 +297,99 @@ function extractHandleFromUrl(url?: string | null): string {
   }
 }
 
-function normalizePlaygroundId(id?: string | null): PlaygroundKind | null {
-  if (!id) return null;
-  if (id === 'mcp') return 'mcp_evaliq';
+function normalizePlaygroundId(id?: unknown): PlaygroundKind | null {
+  const value = safeTrim(id);
+  if (!value) return null;
+  if (value === 'mcp') return 'mcp_evaliq';
   if (
-    id === 'chip8' ||
-    id === 'rents' ||
-    id === 'shopfloor' ||
-    id === 'cslr' ||
-    id === 'mcp_evaliq'
+    value === 'chip8' ||
+    value === 'rents' ||
+    value === 'shopfloor' ||
+    value === 'cslr' ||
+    value === 'mcp_evaliq'
   ) {
-    return id;
+    return value;
   }
   return null;
 }
 
-function normalizeSpan(span?: string | null): '2x2' | '2x1' | '1x1' {
-  if (span === '2x2' || span === '2x1' || span === '1x1') return span;
+function normalizeSpan(span?: unknown): '2x2' | '2x1' | '1x1' {
+  const value = safeTrim(span);
+  if (value === '2x2' || value === '2x1' || value === '1x1') return value;
   return '1x1';
 }
 
 function normalizeStatus(
-  status?: string | null
+  status?: unknown
 ): 'Verified' | 'In Progress' | 'Completed' {
+  const value = safeTrim(status);
   if (
-    status === 'Verified' ||
-    status === 'In Progress' ||
-    status === 'Completed'
+    value === 'Verified' ||
+    value === 'In Progress' ||
+    value === 'Completed'
   ) {
-    return status;
+    return value;
   }
   return 'Verified';
 }
 
 function mapSanityProfile(raw: SanityProfileRaw | null): ProfileData | null {
-  if (!raw) return null;
+  if (!raw || typeof raw !== 'object') return null;
+  const githubUrl = safeTrim(raw.githubUrl);
+  const linkedinUrl = safeTrim(raw.linkedinUrl);
+  const summaryHr = safeTrim(raw.summaryHr);
+
   return {
-    name: raw.name ?? '',
-    role: raw.role ?? '',
-    availabilityBanner: raw.availabilityBanner ?? '',
-    tagline: raw.tagline ?? '',
-    location: raw.location ?? '',
-    availability: raw.availability ?? '',
-    email: raw.email ?? '',
-    githubHandle: raw.githubHandle || extractHandleFromUrl(raw.githubUrl),
-    githubUrl: raw.githubUrl ?? '',
-    linkedinHandle: raw.linkedinHandle || extractHandleFromUrl(raw.linkedinUrl),
-    linkedinUrl: raw.linkedinUrl ?? '',
-    defaultHeroPortraitUrl: raw.heroPhotoUrl ?? '',
-    heroPhotoAlt: raw.heroPhotoAlt ?? undefined,
-    resumeUrl: raw.resumeUrl ?? undefined,
+    name: safeTrim(raw.name),
+    role: safeTrim(raw.role),
+    availabilityBanner: safeTrim(raw.availabilityBanner),
+    tagline: safeTrim(raw.tagline),
+    location: safeTrim(raw.location),
+    availability: safeTrim(raw.availability),
+    email: safeTrim(raw.email),
+    githubHandle: safeTrim(raw.githubHandle) || extractHandleFromUrl(githubUrl),
+    githubUrl,
+    linkedinHandle:
+      safeTrim(raw.linkedinHandle) || extractHandleFromUrl(linkedinUrl),
+    linkedinUrl,
+    defaultHeroPortraitUrl: safeTrim(raw.heroPhotoUrl),
+    heroPhotoAlt: safeOptionalTrim(raw.heroPhotoAlt),
+    resumeUrl: safeOptionalTrim(raw.resumeUrl),
     heroCallouts: {
-      topRight: raw.heroCallouts?.topRight ?? undefined,
-      bottomRight: raw.heroCallouts?.bottomRight ?? undefined,
+      topRight: safeOptionalTrim(raw.heroCallouts?.topRight),
+      bottomRight: safeOptionalTrim(raw.heroCallouts?.bottomRight),
     },
-    summaryHr: raw.summaryHr ?? '',
-    summaryTech: raw.summaryTech ?? raw.summaryHr ?? '',
-    highlights: (raw.highlights ?? [])
-      .filter((h) => Boolean(h?.label || h?.value))
-      .map((h) => ({
-        _key: h._key,
-        label: h.label ?? '',
-        value: h.value ?? '',
-      })),
+    summaryHr,
+    summaryTech: safeTrim(raw.summaryTech) || summaryHr,
+    highlights: Array.isArray(raw.highlights)
+      ? raw.highlights
+          .map((h) => ({
+            _key: safeOptionalTrim(h?._key),
+            label: safeTrim(h?.label),
+            value: safeTrim(h?.value),
+          }))
+          .filter((h) => Boolean(h.label || h.value))
+      : [],
     footer: raw.footer
       ? {
-          eyebrow: raw.footer.eyebrow ?? undefined,
-          heading: raw.footer.heading ?? undefined,
-          description: raw.footer.description ?? undefined,
-          copyrightText: raw.footer.copyrightText ?? undefined,
+          eyebrow: safeOptionalTrim(raw.footer.eyebrow),
+          heading: safeOptionalTrim(raw.footer.heading),
+          description: safeOptionalTrim(raw.footer.description),
+          copyrightText: safeOptionalTrim(raw.footer.copyrightText),
         }
       : undefined,
   };
 }
 
 function mapSanitySkills(rawSkills: SanitySkillRaw[] | null): SkillCategory[] {
-  const list = rawSkills ?? [];
+  const list = Array.isArray(rawSkills) ? rawSkills : [];
   const grouped = new Map<string, SkillCategory>();
 
   for (const item of list) {
-    const skillName = item.name?.trim();
+    if (!item || typeof item !== 'object') continue;
+    const skillName = safeTrim(item.name);
     if (!skillName) continue;
-    const categoryTitle = item.category?.trim() || 'General';
+    const categoryTitle = safeTrim(item.category) || 'Other';
     const categoryId = categoryTitle
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
@@ -372,7 +398,7 @@ function mapSanitySkills(rawSkills: SanitySkillRaw[] | null): SkillCategory[] {
     let bucket = grouped.get(categoryTitle);
     if (!bucket) {
       bucket = {
-        id: categoryId || 'general',
+        id: categoryId || 'other',
         title: categoryTitle,
         skills: [],
         proficiencies: {},
@@ -383,8 +409,9 @@ function mapSanitySkills(rawSkills: SanitySkillRaw[] | null): SkillCategory[] {
     if (!bucket.skills.includes(skillName)) {
       bucket.skills.push(skillName);
     }
-    if (item.proficiency && bucket.proficiencies) {
-      bucket.proficiencies[skillName] = item.proficiency;
+    const proficiency = safeTrim(item.proficiency);
+    if (proficiency && bucket.proficiencies) {
+      bucket.proficiencies[skillName] = proficiency;
     }
   }
 
@@ -392,21 +419,22 @@ function mapSanitySkills(rawSkills: SanitySkillRaw[] | null): SkillCategory[] {
 }
 
 async function resolveProjectOverview(
-  repo: string | null | undefined,
+  repo: unknown,
   fallback: string,
   signal?: AbortSignal
 ): Promise<string> {
-  if (!repo) return fallback;
+  const safeRepo = safeTrim(repo);
+  if (!safeRepo) return fallback;
   try {
-    const res = await fetch(`/api/readme?repo=${encodeURIComponent(repo)}`, {
+    const res = await fetch(`/api/readme?repo=${encodeURIComponent(safeRepo)}`, {
       headers: { Accept: 'application/json' },
       signal,
     });
     if (!res.ok) return fallback;
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) return fallback;
-    const json = (await res.json()) as { overview?: string };
-    return json.overview || fallback;
+    const json = (await res.json()) as { overview?: unknown };
+    return safeTrim(json?.overview) || fallback;
   } catch {
     return fallback;
   }
@@ -416,50 +444,58 @@ async function mapSanityProjects(
   rawProjects: SanityProjectRaw[] | null,
   signal?: AbortSignal
 ): Promise<ProjectItem[]> {
-  const list = rawProjects ?? [];
+  const list = Array.isArray(rawProjects) ? rawProjects : [];
   return Promise.all(
     list.map(async (item) => {
-      const stackTags = (item.techStack ?? []).filter(Boolean);
-      const linkedSkills = (item.skills ?? []).filter(Boolean);
-      const fallback = item.fallbackOverview ?? '';
+      const stackTags = safeStringArray(item?.techStack);
+      const linkedSkills = safeStringArray(item?.skills);
+      const fallback = safeTrim(item?.fallbackOverview);
+      const githubRepo = safeOptionalTrim(item?.githubRepo);
       const resolvedOverview = await resolveProjectOverview(
-        item.githubRepo,
+        githubRepo,
         fallback,
         signal
       );
 
-      const problem = item.hrSummary?.problem ?? '';
-      const outcome = item.hrSummary?.outcome || resolvedOverview;
+      const problem = safeTrim(item?.hrSummary?.problem);
+      const outcome = safeTrim(item?.hrSummary?.outcome) || resolvedOverview;
 
       return {
-        id: item.slug || item._id,
-        title: item.title ?? 'Untitled Project',
-        subtitle: item.subtitle ?? '',
-        timeframe: item.timeframe ?? '',
-        span: normalizeSpan(item.span),
-        playgroundType: normalizePlaygroundId(item.playgroundId),
-        previewType: item.previewType ?? undefined,
-        previewImageUrl: item.previewImageUrl ?? undefined,
-        liveUrl: item.liveUrl ?? undefined,
-        githubRepo: item.githubRepo ?? undefined,
+        id: safeTrim(item?.slug) || safeTrim(item?._id) || 'project',
+        title: safeTrim(item?.title) || 'Untitled Project',
+        subtitle: safeTrim(item?.subtitle),
+        timeframe: safeTrim(item?.timeframe),
+        span: normalizeSpan(item?.span),
+        playgroundType: normalizePlaygroundId(item?.playgroundId),
+        previewType:
+          item?.previewType === 'playground' ||
+          item?.previewType === 'iframe' ||
+          item?.previewType === 'image'
+            ? item.previewType
+            : undefined,
+        previewImageUrl: safeOptionalTrim(item?.previewImageUrl),
+        liveUrl: safeOptionalTrim(item?.liveUrl),
+        githubRepo,
         skills: linkedSkills.length > 0 ? linkedSkills : stackTags,
         hrSummary: {
           problem,
           outcome,
-          impactMetric: item.hrSummary?.impactMetric ?? '',
-          roleFit: item.hrSummary?.roleFit ?? '',
+          impactMetric: safeTrim(item?.hrSummary?.impactMetric),
+          roleFit: safeTrim(item?.hrSummary?.roleFit),
         },
         techSpec: {
-          architectureFlow: (item.techSpec?.architectureFlow ?? []).filter(Boolean),
-          schemaSnippet: item.techSpec?.schemaSnippet ?? '',
-          benchmarks: (item.techSpec?.benchmarks ?? [])
-            .filter((b) => Boolean(b?.label || b?.value))
-            .map((b) => ({
-              _key: b._key,
-              label: b.label ?? '',
-              value: b.value ?? '',
-            })),
-          repoCommit: item.techSpec?.repoCommit ?? '',
+          architectureFlow: safeStringArray(item?.techSpec?.architectureFlow),
+          schemaSnippet: safeTrim(item?.techSpec?.schemaSnippet),
+          benchmarks: Array.isArray(item?.techSpec?.benchmarks)
+            ? item.techSpec.benchmarks
+                .map((b) => ({
+                  _key: safeOptionalTrim(b?._key),
+                  label: safeTrim(b?.label),
+                  value: safeTrim(b?.value),
+                }))
+                .filter((b) => Boolean(b.label || b.value))
+            : [],
+          repoCommit: safeTrim(item?.techSpec?.repoCommit),
         },
         stackTags,
       };
@@ -470,29 +506,36 @@ async function mapSanityProjects(
 function mapSanityCertificates(
   rawCertificates: SanityCertificateRaw[] | null
 ): CredentialItem[] {
-  return (rawCertificates ?? []).map((item) => {
-    const status = normalizeStatus(item.status);
-    const code = item.credentialId ?? '';
-    const title = item.title ?? 'Untitled Credential';
-    const issuer = item.issuer ?? '';
-    const issueDate = item.issueDate ?? '';
-    const skills = (item.skills ?? []).filter(Boolean);
-    const verifyUrl =
-      item.credentialUrl || item.verificationDetails?.issuerUrl || '';
-    const actionLabel = item.actionLabel || 'Verify Credential';
+  const list = Array.isArray(rawCertificates) ? rawCertificates : [];
+  return list.map((item) => {
+    const status = normalizeStatus(item?.status);
+    const code = safeTrim(item?.credentialId);
+    const title = safeTrim(item?.title) || 'Untitled Credential';
+    const issuer = safeTrim(item?.issuer);
+    const issueDate = safeTrim(item?.issueDate);
+    const skills = safeStringArray(item?.skills);
+    const credentialUrl = safeOptionalTrim(item?.credentialUrl);
+    const issuerUrl =
+      credentialUrl || safeTrim(item?.verificationDetails?.issuerUrl);
+    const actionLabel = safeTrim(item?.actionLabel) || 'Verify Credential';
 
     return {
-      id: item.slug || item._id,
+      id: safeTrim(item?.slug) || safeTrim(item?._id) || 'credential',
       title,
       issuer,
       status,
       issueDate,
       credentialCode: code,
       skills,
-      summary: item.summary ?? '',
-      proofType: item.proofType ?? undefined,
-      credentialUrl: item.credentialUrl ?? undefined,
-      fileUrl: item.fileUrl ?? undefined,
+      summary: safeTrim(item?.summary),
+      proofType:
+        item?.proofType === 'link' ||
+        item?.proofType === 'pdf' ||
+        item?.proofType === 'both'
+          ? item.proofType
+          : undefined,
+      credentialUrl,
+      fileUrl: safeOptionalTrim(item?.fileUrl),
       columns: {
         credential: {
           code,
@@ -506,16 +549,16 @@ function mapSanityCertificates(
         issueDate,
         action: {
           label: actionLabel,
-          verifyUrl,
+          verifyUrl: issuerUrl,
         },
       },
       verificationDetails: {
-        digestSha256: item.verificationDetails?.digestSha256 ?? '',
-        verificationSource: item.verificationDetails?.verificationSource ?? '',
-        deliverables: (item.verificationDetails?.deliverables ?? []).filter(
-          Boolean
+        digestSha256: safeTrim(item?.verificationDetails?.digestSha256),
+        verificationSource: safeTrim(
+          item?.verificationDetails?.verificationSource
         ),
-        issuerUrl: verifyUrl,
+        deliverables: safeStringArray(item?.verificationDetails?.deliverables),
+        issuerUrl,
       },
     };
   });
