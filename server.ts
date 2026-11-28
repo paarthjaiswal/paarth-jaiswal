@@ -1,7 +1,9 @@
+import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer as createViteServer } from 'vite';
+import { fetchGitHubProjectsResponse } from './api/projects.ts';
 import {
   CERTIFICATION_COLUMNS,
   CREDENTIAL_RECORDS,
@@ -113,10 +115,32 @@ async function startServer() {
     res.json(buildSkillsResponse(search));
   });
 
-  app.get('/api/projects', (req, res) => {
+  app.get('/api/projects', async (req, res) => {
     const skill = sanitizeFilterParam(req.query.skill);
-    res.setHeader('Cache-Control', 'no-store');
-    res.json(buildProjectsResponse(skill));
+    try {
+      const payload = await fetchGitHubProjectsResponse(skill);
+      res.setHeader(
+        'Cache-Control',
+        's-maxage=300, stale-while-revalidate=3600'
+      );
+      res.json(payload);
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Unable to fetch portfolio projects from GitHub.';
+      console.warn('[/api/projects] GitHub GraphQL fallback:', message);
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(502).json({
+        error: message,
+        section: {
+          eyebrow: 'Interactive Systems & Product Architecture',
+          heading: 'Flagship Engineering Work',
+        },
+        items: [],
+        fetchedAt: new Date().toISOString(),
+      });
+    }
   });
 
   app.get('/api/certifications', (req, res) => {

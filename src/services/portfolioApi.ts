@@ -86,38 +86,6 @@ export const PORTFOLIO_QUERY = /* groq */ `{
     "categoryOrder": coalesce(category->sortOrder, 999),
     sortOrder
   },
-  "projects": *[_type == "project"] | order(sortOrder asc) {
-    _id,
-    "slug": slug.current,
-    title,
-    subtitle,
-    timeframe,
-    span,
-    skills,
-    techStack,
-    githubRepo,
-    fallbackOverview,
-    hrSummary {
-      problem,
-      outcome,
-      impactMetric,
-      roleFit
-    },
-    techSpec {
-      architectureFlow,
-      schemaSnippet,
-      benchmarks[] {
-        _key,
-        label,
-        value
-      },
-      repoCommit
-    },
-    liveUrl,
-    previewType,
-    playgroundId,
-    "previewImageUrl": previewImage.asset->url
-  },
   "certificates": *[_type == "certificate"] | order(sortOrder asc) {
     _id,
     "slug": slug.current,
@@ -202,39 +170,6 @@ interface SanitySkillRaw {
   sortOrder?: number | null;
 }
 
-interface SanityProjectRaw {
-  _id: string;
-  slug?: string | null;
-  title?: string | null;
-  subtitle?: string | null;
-  timeframe?: string | null;
-  span?: string | null;
-  skills?: string[] | null;
-  techStack?: string[] | null;
-  githubRepo?: string | null;
-  fallbackOverview?: string | null;
-  hrSummary?: {
-    problem?: string | null;
-    outcome?: string | null;
-    impactMetric?: string | null;
-    roleFit?: string | null;
-  } | null;
-  techSpec?: {
-    architectureFlow?: string[] | null;
-    schemaSnippet?: string | null;
-    benchmarks?: Array<{
-      _key?: string;
-      label?: string | null;
-      value?: string | null;
-    }> | null;
-    repoCommit?: string | null;
-  } | null;
-  liveUrl?: string | null;
-  previewType?: 'playground' | 'iframe' | 'image' | null;
-  playgroundId?: string | null;
-  previewImageUrl?: string | null;
-}
-
 interface SanityCertificateRaw {
   _id: string;
   slug?: string | null;
@@ -260,7 +195,6 @@ interface SanityCertificateRaw {
 interface SanityPortfolioPayload {
   profile: SanityProfileRaw | null;
   skills: SanitySkillRaw[] | null;
-  projects: SanityProjectRaw[] | null;
   certificates: SanityCertificateRaw[] | null;
 }
 
@@ -418,89 +352,105 @@ function mapSanitySkills(rawSkills: SanitySkillRaw[] | null): SkillCategory[] {
   return Array.from(grouped.values());
 }
 
-async function resolveProjectOverview(
-  repo: unknown,
-  fallback: string,
-  signal?: AbortSignal
-): Promise<string> {
-  const safeRepo = safeTrim(repo);
-  if (!safeRepo) return fallback;
-  try {
-    const res = await fetch(`/api/readme?repo=${encodeURIComponent(safeRepo)}`, {
-      headers: { Accept: 'application/json' },
-      signal,
-    });
-    if (!res.ok) return fallback;
-    const contentType = res.headers.get('content-type') || '';
-    if (!contentType.includes('application/json')) return fallback;
-    const json = (await res.json()) as { overview?: unknown };
-    return safeTrim(json?.overview) || fallback;
-  } catch {
-    return fallback;
-  }
+function normalizeProjectItem(item: Partial<ProjectItem> | null | undefined): ProjectItem {
+  const stackTags = safeStringArray(item?.stackTags);
+  const skills = safeStringArray(item?.skills);
+
+  return {
+    id: safeTrim(item?.id) || 'project',
+    order:
+      typeof item?.order === 'number' && Number.isFinite(item.order)
+        ? item.order
+        : 999,
+    title: safeTrim(item?.title) || 'Untitled Project',
+    subtitle: safeTrim(item?.subtitle),
+    timeframe: safeTrim(item?.timeframe),
+    span: normalizeSpan(item?.span),
+    playgroundType: normalizePlaygroundId(item?.playgroundType),
+    previewType:
+      item?.previewType === 'playground' ||
+      item?.previewType === 'iframe' ||
+      item?.previewType === 'image'
+        ? item.previewType
+        : undefined,
+    previewImageUrl: safeOptionalTrim(item?.previewImageUrl),
+    liveUrl: safeOptionalTrim(item?.liveUrl),
+    githubUrl: safeOptionalTrim(item?.githubUrl),
+    githubRepo: safeOptionalTrim(item?.githubRepo),
+    skills: skills.length > 0 ? skills : stackTags,
+    hrSummary: {
+      problem: safeTrim(item?.hrSummary?.problem),
+      outcome: safeTrim(item?.hrSummary?.outcome),
+      impactMetric: safeTrim(item?.hrSummary?.impactMetric),
+      roleFit: safeTrim(item?.hrSummary?.roleFit),
+    },
+    techSpec: {
+      architectureFlow: safeStringArray(item?.techSpec?.architectureFlow),
+      schemaSnippet: safeTrim(item?.techSpec?.schemaSnippet),
+      benchmarks: Array.isArray(item?.techSpec?.benchmarks)
+        ? item.techSpec.benchmarks
+            .map((b) => ({
+              _key: safeOptionalTrim(b?._key),
+              label: safeTrim(b?.label),
+              value: safeTrim(b?.value),
+            }))
+            .filter((b) => Boolean(b.label || b.value))
+        : [],
+      repoCommit: safeTrim(item?.techSpec?.repoCommit),
+    },
+    stackTags,
+  };
 }
 
-async function mapSanityProjects(
-  rawProjects: SanityProjectRaw[] | null,
+async function fetchProjectsFromApi(
   signal?: AbortSignal
-): Promise<ProjectItem[]> {
-  const list = Array.isArray(rawProjects) ? rawProjects : [];
-  return Promise.all(
-    list.map(async (item) => {
-      const stackTags = safeStringArray(item?.techStack);
-      const linkedSkills = safeStringArray(item?.skills);
-      const fallback = safeTrim(item?.fallbackOverview);
-      const githubRepo = safeOptionalTrim(item?.githubRepo);
-      const resolvedOverview = await resolveProjectOverview(
-        githubRepo,
-        fallback,
-        signal
-      );
+): Promise<{ response: ProjectsApiResponse; status: string; latencyMs: number }> {
+  const startedAt = performance.now();
+  const now = new Date().toISOString();
+  const emptyResponse: ProjectsApiResponse = {
+    section: {
+      eyebrow: 'Interactive Systems & Product Architecture',
+      heading: 'Flagship Engineering Work',
+    },
+    items: [],
+    fetchedAt: now,
+  };
 
-      const problem = safeTrim(item?.hrSummary?.problem);
-      const outcome = safeTrim(item?.hrSummary?.outcome) || resolvedOverview;
+  try {
+    const raw = await fetchJson<Partial<ProjectsApiResponse>>(
+      '/api/projects',
+      signal
+    );
+    const latencyMs = Math.max(1, Math.round(performance.now() - startedAt));
+    const items = Array.isArray(raw?.items)
+      ? raw.items.map((item) => normalizeProjectItem(item))
+      : [];
 
-      return {
-        id: safeTrim(item?.slug) || safeTrim(item?._id) || 'project',
-        title: safeTrim(item?.title) || 'Untitled Project',
-        subtitle: safeTrim(item?.subtitle),
-        timeframe: safeTrim(item?.timeframe),
-        span: normalizeSpan(item?.span),
-        playgroundType: normalizePlaygroundId(item?.playgroundId),
-        previewType:
-          item?.previewType === 'playground' ||
-          item?.previewType === 'iframe' ||
-          item?.previewType === 'image'
-            ? item.previewType
-            : undefined,
-        previewImageUrl: safeOptionalTrim(item?.previewImageUrl),
-        liveUrl: safeOptionalTrim(item?.liveUrl),
-        githubRepo,
-        skills: linkedSkills.length > 0 ? linkedSkills : stackTags,
-        hrSummary: {
-          problem,
-          outcome,
-          impactMetric: safeTrim(item?.hrSummary?.impactMetric),
-          roleFit: safeTrim(item?.hrSummary?.roleFit),
+    return {
+      response: {
+        section: {
+          eyebrow:
+            safeTrim(raw?.section?.eyebrow) || emptyResponse.section.eyebrow,
+          heading:
+            safeTrim(raw?.section?.heading) || emptyResponse.section.heading,
         },
-        techSpec: {
-          architectureFlow: safeStringArray(item?.techSpec?.architectureFlow),
-          schemaSnippet: safeTrim(item?.techSpec?.schemaSnippet),
-          benchmarks: Array.isArray(item?.techSpec?.benchmarks)
-            ? item.techSpec.benchmarks
-                .map((b) => ({
-                  _key: safeOptionalTrim(b?._key),
-                  label: safeTrim(b?.label),
-                  value: safeTrim(b?.value),
-                }))
-                .filter((b) => Boolean(b.label || b.value))
-            : [],
-          repoCommit: safeTrim(item?.techSpec?.repoCommit),
-        },
-        stackTags,
-      };
-    })
-  );
+        items,
+        fetchedAt: safeTrim(raw?.fetchedAt) || now,
+      },
+      status: '200 OK',
+      latencyMs,
+    };
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err;
+    }
+    const latencyMs = Math.max(1, Math.round(performance.now() - startedAt));
+    return {
+      response: emptyResponse,
+      status: 'FALLBACK (0 items)',
+      latencyMs,
+    };
+  }
 }
 
 function mapSanityCertificates(
@@ -610,36 +560,43 @@ export async function fetchAllPortfolioSections(
   }
 
   const startedAt = performance.now();
-  const data = await sanityClient.fetch<SanityPortfolioPayload>(
-    PORTFOLIO_QUERY,
-    {},
-    signal ? { signal } : undefined
-  );
-  const latencyMs = Math.max(1, Math.round(performance.now() - startedAt));
+  const [data, projectsResult] = await Promise.all([
+    sanityClient.fetch<SanityPortfolioPayload>(
+      PORTFOLIO_QUERY,
+      {},
+      signal ? { signal } : undefined
+    ),
+    fetchProjectsFromApi(signal),
+  ]);
+  const sanityLatencyMs = Math.max(1, Math.round(performance.now() - startedAt));
   const now = new Date().toISOString();
 
   const rawProfile = data?.profile ?? null;
   const profile = mapSanityProfile(rawProfile);
   const categories = mapSanitySkills(data?.skills ?? null);
-  const projectItems = await mapSanityProjects(data?.projects ?? null, signal);
   const credentialItems = mapSanityCertificates(data?.certificates ?? null);
 
   return {
     profile,
     telemetry: {
-      schema: 'sanity.groq.portfolio/v2',
+      schema: 'sanity.groq.github.portfolio/v3',
       commitHash: rawProfile?.telemetry?.commitHash || 'live',
       syncedAt: now,
       pipeline:
         rawProfile?.telemetry?.pipeline ||
-        'Sanity Content Lake (GROQ) + GitHub README Sync',
-      revalidateSeconds: 60,
-      endpoints: ['Sanity GROQ API', '/api/readme'],
+        'Sanity Content Lake (GROQ) + GitHub GraphQL (/api/projects)',
+      revalidateSeconds: 300,
+      endpoints: ['Sanity GROQ API', '/api/projects'],
       webhookSources: [
         {
           source: `sanity.${sanityDataset}.groq`,
           status: '200 OK',
-          latencyMs,
+          latencyMs: sanityLatencyMs,
+        },
+        {
+          source: 'api.github.projects',
+          status: projectsResult.status,
+          latencyMs: projectsResult.latencyMs,
         },
       ],
     },
@@ -659,12 +616,13 @@ export async function fetchAllPortfolioSections(
       section: {
         eyebrow:
           rawProfile?.projectsSection?.eyebrow ||
-          'Interactive Systems & Product Architecture',
+          projectsResult.response.section.eyebrow,
         heading:
-          rawProfile?.projectsSection?.heading || 'Flagship Engineering Work',
+          rawProfile?.projectsSection?.heading ||
+          projectsResult.response.section.heading,
       },
-      items: projectItems,
-      fetchedAt: now,
+      items: projectsResult.response.items,
+      fetchedAt: projectsResult.response.fetchedAt,
     },
     certifications: {
       section: {

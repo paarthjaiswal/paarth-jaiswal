@@ -87,6 +87,7 @@ export type PlaygroundKind =
 
 export interface ProjectItem {
   id: string;
+  order?: number;
   title: string;
   subtitle: string;
   timeframe: string;
@@ -95,6 +96,7 @@ export interface ProjectItem {
   previewType?: 'playground' | 'iframe' | 'image';
   previewImageUrl?: string;
   liveUrl?: string;
+  githubUrl?: string;
   githubRepo?: string;
   skills: string[];
   hrSummary: {
@@ -106,6 +108,8 @@ export interface ProjectItem {
   techSpec: ProjectTechSpec;
   stackTags: string[];
 }
+
+export type Project = ProjectItem;
 
 export interface ProjectsApiResponse {
   section: {

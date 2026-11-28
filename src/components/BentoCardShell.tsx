@@ -1,7 +1,14 @@
 import { ReactNode, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowRight, ChevronUp, GitCommitHorizontal } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronUp,
+  GitCommitHorizontal,
+  Github,
+} from 'lucide-react';
 import type { AudienceMode, ProjectItem } from '../types/portfolio';
+import { getSafeHref } from '../services/portfolioApi';
 
 interface BentoCardShellProps {
   project: ProjectItem;
@@ -25,6 +32,18 @@ export function BentoCardShell({
   const [localExpanded, setLocalExpanded] = useState(false);
 
   const isDetailed = mode === 'tech' || localExpanded;
+  const hasTechSpecs =
+    project.techSpec.architectureFlow.length > 0 ||
+    Boolean(project.techSpec.schemaSnippet) ||
+    project.techSpec.benchmarks.length > 0;
+  const hasInteractivePlayground =
+    Boolean(project.playgroundType) &&
+    project.previewType !== 'image' &&
+    project.previewType !== 'iframe';
+  const canInspectDemo = hasTechSpecs || hasInteractivePlayground;
+
+  const safeGithubUrl = project.githubUrl ? getSafeHref(project.githubUrl) : '#';
+  const safeLiveUrl = project.liveUrl ? getSafeHref(project.liveUrl) : '#';
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const el = cardRef.current;
@@ -169,7 +188,7 @@ export function BentoCardShell({
           )}
       </AnimatePresence>
 
-      {/* Card Footer: Up to 4 clean stack tags + Inspect Interactive Demo toggle */}
+      {/* Card Footer: Up to 4 clean stack tags + GitHub / Live links + Inspect Interactive Demo toggle */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t-[1.5px] border-[#82934e]/45 pt-4">
         <div className="flex flex-wrap items-center gap-2">
           {project.stackTags.slice(0, 4).map((tag) => (
@@ -182,24 +201,49 @@ export function BentoCardShell({
           ))}
         </div>
 
-        {mode === 'hr' && (
-          <button
-            type="button"
-            onClick={() => setLocalExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#dda15e] transition-colors hover:text-[#fefae0] whitespace-nowrap shrink-0"
-          >
-            {localExpanded ? (
-              <>
-                Close Demo
-                <ChevronUp className="h-3.5 w-3.5" />
-              </>
-            ) : (
-              <>
-                Inspect Interactive Demo →
-              </>
-            )}
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {safeGithubUrl !== '#' && (
+            <a
+              href={safeGithubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-md border-[1.5px] border-[#82934e]/75 bg-[#0d1407]/85 px-2.5 py-1 font-mono text-[11px] text-[#fefae0]/90 transition-colors hover:border-[#dda15e] hover:text-[#dda15e] whitespace-nowrap shrink-0"
+            >
+              <Github className="h-3.5 w-3.5 text-[#dda15e]" />
+              GitHub
+              <ArrowUpRight className="h-3 w-3 text-[#fefae0]/65" />
+            </a>
+          )}
+          {safeLiveUrl !== '#' && (
+            <a
+              href={safeLiveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-md border-[1.5px] border-[#dda15e]/70 bg-[#bc6c25]/20 px-2.5 py-1 font-mono text-[11px] text-[#dda15e] transition-colors hover:bg-[#dda15e] hover:text-[#0d1407] whitespace-nowrap shrink-0"
+            >
+              Live Demo
+              <ArrowUpRight className="h-3 w-3" />
+            </a>
+          )}
+          {mode === 'hr' && canInspectDemo && (
+            <button
+              type="button"
+              onClick={() => setLocalExpanded((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#dda15e] transition-colors hover:text-[#fefae0] whitespace-nowrap shrink-0"
+            >
+              {localExpanded ? (
+                <>
+                  Close Demo
+                  <ChevronUp className="h-3.5 w-3.5" />
+                </>
+              ) : (
+                <>
+                  Inspect Interactive Demo →
+                </>
+              )}
+            </button>
+          )}
+        </div>
       </div>
     </article>
   );
