@@ -246,7 +246,7 @@ interface SanityCertificateRaw {
   skills?: string[] | null;
   summary?: string | null;
   actionLabel?: string | null;
-  proofType?: 'link' | 'pdf' | 'both' | null;
+  proofType?: 'link' | 'pdf' | 'both' | 'none' | null;
   credentialUrl?: string | null;
   fileUrl?: string | null;
   verificationDetails?: {
@@ -508,13 +508,26 @@ function mapSanityCertificates(
 ): CredentialItem[] {
   const list = Array.isArray(rawCertificates) ? rawCertificates : [];
   return list.map((item) => {
-    const status = normalizeStatus(item?.status);
+    const rawProofType = safeTrim(item?.proofType);
+    const proofType =
+      rawProofType === 'link' ||
+      rawProofType === 'pdf' ||
+      rawProofType === 'both' ||
+      rawProofType === 'none'
+        ? rawProofType
+        : undefined;
+    const status = safeTrim(item?.status)
+      ? normalizeStatus(item?.status)
+      : proofType === 'none'
+      ? 'In Progress'
+      : 'Verified';
     const code = safeTrim(item?.credentialId);
     const title = safeTrim(item?.title) || 'Untitled Credential';
     const issuer = safeTrim(item?.issuer);
     const issueDate = safeTrim(item?.issueDate);
     const skills = safeStringArray(item?.skills);
     const credentialUrl = safeOptionalTrim(item?.credentialUrl);
+    const fileUrl = safeOptionalTrim(item?.fileUrl);
     const issuerUrl =
       credentialUrl || safeTrim(item?.verificationDetails?.issuerUrl);
     const actionLabel = safeTrim(item?.actionLabel) || 'Verify Credential';
@@ -528,14 +541,9 @@ function mapSanityCertificates(
       credentialCode: code,
       skills,
       summary: safeTrim(item?.summary),
-      proofType:
-        item?.proofType === 'link' ||
-        item?.proofType === 'pdf' ||
-        item?.proofType === 'both'
-          ? item.proofType
-          : undefined,
+      proofType,
       credentialUrl,
-      fileUrl: safeOptionalTrim(item?.fileUrl),
+      fileUrl,
       columns: {
         credential: {
           code,

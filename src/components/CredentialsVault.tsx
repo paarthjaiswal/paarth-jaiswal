@@ -1,9 +1,10 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, FileText } from 'lucide-react';
 import type {
   CertificationColumn,
   CertificationsApiResponse,
   CredentialItem,
 } from '../types/portfolio';
+import { getSafeHref } from '../services/portfolioApi';
 
 interface CredentialsVaultProps {
   certificationsData: CertificationsApiResponse | null;
@@ -25,18 +26,26 @@ export function CredentialsVault({
     switch (col.key) {
       case 'credential': {
         const cell = cred.columns.credential;
+        const showCredentialCode =
+          Boolean(cell.code) &&
+          cred.proofType !== 'pdf' &&
+          cred.proofType !== 'none';
         return (
           <div key={col.key} className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] text-[#fefae0]/65 tabular-nums">
-                {cell.code}
-              </span>
-              <span aria-hidden="true" className="text-[#82934e]">
-                ·
-              </span>
+              {showCredentialCode && (
+                <>
+                  <span className="font-mono text-[11px] text-[#fefae0]/65 tabular-nums">
+                    {cell.code}
+                  </span>
+                  <span aria-hidden="true" className="text-[#82934e]">
+                    ·
+                  </span>
+                </>
+              )}
               <span
                 className={`font-mono text-[11px] ${
-                  cell.status === 'In Progress'
+                  cell.status === 'In Progress' || cred.proofType === 'none'
                     ? 'text-[#bc6c25]'
                     : 'text-[#dda15e]'
                 }`}
@@ -87,16 +96,68 @@ export function CredentialsVault({
 
       case 'action': {
         const cell = cred.columns.action;
+        const safeFileUrl = cred.fileUrl ? getSafeHref(cred.fileUrl) : '#';
+        const safeVerifyUrl = cred.credentialUrl
+          ? getSafeHref(cred.credentialUrl)
+          : '#';
+
+        const showPdfAction =
+          safeFileUrl !== '#' &&
+          (cred.proofType === 'pdf' || cred.proofType === 'both');
+        const showVerifyAction =
+          safeVerifyUrl !== '#' &&
+          (cred.proofType === 'link' || cred.proofType === 'both');
+        const showLegacyDrawerFallback =
+          !cred.proofType &&
+          !showPdfAction &&
+          !showVerifyAction &&
+          Boolean(cred.verificationDetails?.verificationSource);
+
         return (
-          <div key={col.key} className="flex justify-start lg:justify-end">
-            <button
-              type="button"
-              onClick={() => onVerify(cred)}
-              className="inline-flex items-center gap-1 rounded-lg border-[1.5px] border-[#82934e]/80 bg-[#0d1407]/90 px-3.5 py-1.5 text-xs font-medium text-[#fefae0] transition-colors hover:border-[#dda15e] hover:text-[#dda15e] whitespace-nowrap shrink-0"
-            >
-              {cell.label}
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#dda15e]" />
-            </button>
+          <div
+            key={col.key}
+            className="flex flex-wrap items-center justify-start gap-2 lg:justify-end"
+          >
+            {showPdfAction && (
+              <a
+                href={safeFileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border-[1.5px] border-[#82934e]/80 bg-[#0d1407]/90 px-3.5 py-1.5 text-xs font-medium text-[#fefae0] transition-colors hover:border-[#dda15e] hover:text-[#dda15e] whitespace-nowrap shrink-0"
+              >
+                <FileText className="h-3.5 w-3.5 text-[#dda15e]" />
+                View PDF
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#dda15e]" />
+              </a>
+            )}
+            {showVerifyAction && (
+              <a
+                href={safeVerifyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-lg border-[1.5px] border-[#82934e]/80 bg-[#0d1407]/90 px-3.5 py-1.5 text-xs font-medium text-[#fefae0] transition-colors hover:border-[#dda15e] hover:text-[#dda15e] whitespace-nowrap shrink-0"
+              >
+                Verify
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#dda15e]" />
+              </a>
+            )}
+            {showLegacyDrawerFallback && (
+              <button
+                type="button"
+                onClick={() => onVerify(cred)}
+                className="inline-flex items-center gap-1 rounded-lg border-[1.5px] border-[#82934e]/80 bg-[#0d1407]/90 px-3.5 py-1.5 text-xs font-medium text-[#fefae0] transition-colors hover:border-[#dda15e] hover:text-[#dda15e] whitespace-nowrap shrink-0"
+              >
+                {cell.label}
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#dda15e]" />
+              </button>
+            )}
+            {!showPdfAction &&
+              !showVerifyAction &&
+              !showLegacyDrawerFallback && (
+                <span className="inline-flex items-center rounded-md border-[1.5px] border-[#bc6c25]/60 bg-[#bc6c25]/15 px-2.5 py-1 font-mono text-[11px] text-[#dda15e] whitespace-nowrap shrink-0">
+                  {cred.issueDate || cred.status || 'In Progress'}
+                </span>
+              )}
           </div>
         );
       }

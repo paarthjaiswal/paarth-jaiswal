@@ -137,7 +137,7 @@ export interface CredentialItem {
   credentialCode: string;
   skills: string[];
   summary: string;
-  proofType?: 'link' | 'pdf' | 'both';
+  proofType?: 'link' | 'pdf' | 'both' | 'none';
   credentialUrl?: string;
   fileUrl?: string;
   columns: {

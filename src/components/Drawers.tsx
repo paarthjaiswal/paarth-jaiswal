@@ -278,6 +278,7 @@ export function CredentialDrawer({
 
               {credential.fileUrl &&
                 credential.proofType !== 'link' &&
+                credential.proofType !== 'none' &&
                 /\.(png|jpe?g|webp)(\?.*)?$/i.test(credential.fileUrl) && (
                   <div className="overflow-hidden rounded-lg border-[1.5px] border-[#82934e]/60 bg-[#0d1407]">
                     <img
@@ -290,6 +291,7 @@ export function CredentialDrawer({
 
               <div className="space-y-2.5 pt-2">
                 {credential.proofType !== 'pdf' &&
+                  credential.proofType !== 'none' &&
                   getSafeHref(
                     credential.credentialUrl ||
                       credential.verificationDetails.issuerUrl
@@ -307,17 +309,19 @@ export function CredentialDrawer({
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   )}
-                {credential.fileUrl && credential.proofType !== 'link' && (
-                  <a
-                    href={getSafeHref(credential.fileUrl)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-[1.5px] border-[#82934e]/80 bg-[#0d1407]/90 px-4 py-2.5 text-xs font-semibold text-[#fefae0] transition-colors hover:border-[#dda15e] hover:text-[#dda15e]"
-                  >
-                    Open Certificate File
-                    <ArrowUpRight className="h-3.5 w-3.5 text-[#dda15e]" />
-                  </a>
-                )}
+                {credential.fileUrl &&
+                  credential.proofType !== 'link' &&
+                  credential.proofType !== 'none' && (
+                    <a
+                      href={getSafeHref(credential.fileUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-[1.5px] border-[#82934e]/80 bg-[#0d1407]/90 px-4 py-2.5 text-xs font-semibold text-[#fefae0] transition-colors hover:border-[#dda15e] hover:text-[#dda15e]"
+                    >
+                      Open Certificate File
+                      <ArrowUpRight className="h-3.5 w-3.5 text-[#dda15e]" />
+                    </a>
+                  )}
               </div>
             </div>
           </motion.aside>
