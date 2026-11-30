@@ -97,7 +97,7 @@ async function main(): Promise<void> {
       const buffer = await page.screenshot({ type: "jpeg", quality: 85 });
 
       const { error } = await supabase.storage
-        .from("project-previews")
+        .from("project-preview")
         .upload(`${project.id}.jpg`, buffer, {
           contentType: "image/jpeg",
           upsert: true,
