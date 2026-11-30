@@ -129,14 +129,29 @@ export function generateAndDownloadResumePdf(portfolio: PortfolioBundle): void {
   for (const proj of projects.items) {
     drawText(`${proj.title} — ${proj.subtitle} (${proj.timeframe})`, left, y, 9.3, 'F2', 0.08);
     y -= 11;
-    const stackLine = `Stack: ${proj.stackTags.join(' · ')}  |  Impact: ${proj.hrSummary.impactMetric}`;
-    for (const wrapped of wrapText(stackLine, 100)) {
-      drawText(wrapped, left + 8, y, 8.2, 'F1', 0.3);
-      y -= 10.5;
+    const stackParts = [
+      proj.stackTags.length > 0 ? `Stack: ${proj.stackTags.join(' · ')}` : '',
+      proj.hrSummary.impactMetric
+        ? `Impact: ${proj.hrSummary.impactMetric}`
+        : '',
+    ].filter(Boolean);
+    if (stackParts.length > 0) {
+      for (const wrapped of wrapText(stackParts.join('  |  '), 100)) {
+        drawText(wrapped, left + 8, y, 8.2, 'F1', 0.3);
+        y -= 10.5;
+      }
     }
-    for (const wrapped of wrapText(proj.hrSummary.outcome, 96)) {
-      drawText(wrapped, left + 8, y, 8.5, 'F1', 0.16);
-      y -= 11;
+    const summaryText =
+      proj.hrSummary.outcome ||
+      proj.descriptionBlocks
+        .map((b) => [b.text, b.bullets?.join('; ')].filter(Boolean).join(' '))
+        .filter(Boolean)
+        .join(' ');
+    if (summaryText) {
+      for (const wrapped of wrapText(summaryText, 96)) {
+        drawText(wrapped, left + 8, y, 8.5, 'F1', 0.16);
+        y -= 11;
+      }
     }
     y -= 4;
   }

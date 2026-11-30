@@ -1,5 +1,6 @@
 import type {
   PlaygroundKind,
+  ProjectDescriptionBlock,
   ProjectItem,
   ProjectsApiResponse,
 } from '../src/types/portfolio.ts';
@@ -62,6 +63,7 @@ interface PortfolioMetaBlock {
   techStack?: unknown;
   liveUrl?: unknown;
   roleFit?: unknown;
+  description?: unknown;
   problem?: unknown;
   outcome?: unknown;
   impactMetric?: unknown;
@@ -332,6 +334,84 @@ function normalizePreviewType(
   return undefined;
 }
 
+function normalizeDescriptionBlocks(
+  meta: PortfolioMetaBlock,
+  fallbackProblem: string,
+  fallbackOutcome: string,
+  repoDescription: string
+): ProjectDescriptionBlock[] {
+  const blocks: ProjectDescriptionBlock[] = [];
+
+  if (typeof meta.description === 'string') {
+    const trimmed = meta.description.trim();
+    if (trimmed) {
+      for (const paragraph of trimmed.split(/\n\n+/)) {
+        const text = paragraph.trim();
+        if (text) blocks.push({ text });
+      }
+    }
+  } else if (Array.isArray(meta.description)) {
+    for (const item of meta.description) {
+      if (typeof item === 'string') {
+        const text = item.trim();
+        if (text) blocks.push({ text });
+      } else if (item && typeof item === 'object' && !Array.isArray(item)) {
+        const rawObj = item as {
+          label?: unknown;
+          text?: unknown;
+          bullets?: unknown;
+          items?: unknown;
+        };
+        const label = safeString(rawObj.label) || undefined;
+        const text = safeString(rawObj.text) || undefined;
+        const rawBullets = Array.isArray(rawObj.bullets)
+          ? rawObj.bullets
+          : Array.isArray(rawObj.items)
+          ? rawObj.items
+          : [];
+        const bullets = safeStringList(rawBullets);
+        if (text || bullets.length > 0) {
+          blocks.push({
+            ...(label ? { label } : {}),
+            ...(text ? { text } : {}),
+            ...(bullets.length > 0 ? { bullets } : {}),
+          });
+        }
+      }
+    }
+  }
+
+  if (blocks.length === 0) {
+    if (fallbackProblem) {
+      blocks.push({ label: 'Problem', text: fallbackProblem });
+    }
+    if (fallbackOutcome) {
+      blocks.push({ label: 'Outcome', text: fallbackOutcome });
+    }
+    if (blocks.length === 0 && repoDescription.trim()) {
+      blocks.push({ text: repoDescription.trim() });
+    }
+  }
+
+  return blocks;
+}
+
+function flattenDescriptionBlocks(blocks: ProjectDescriptionBlock[]): string {
+  return blocks
+    .map((block) => {
+      const parts: string[] = [];
+      if (block.text) parts.push(block.text);
+      if (block.bullets && block.bullets.length > 0) {
+        parts.push(block.bullets.join('; '));
+      }
+      const content = parts.join(' ');
+      if (!content) return '';
+      return block.label ? `${block.label}: ${content}` : content;
+    })
+    .filter(Boolean)
+    .join(' ');
+}
+
 function mapRepoToProject(
   repo: GitHubRepoNode,
   requestHost?: string | null
@@ -367,11 +447,21 @@ function mapRepoToProject(
 
   const problem =
     safeString(meta.problem) || safeString(extractMarker(readme, 'PROBLEM'));
-  const outcome =
+  const explicitOutcome =
     safeString(meta.outcome) ||
     safeString(extractMarker(readme, 'OUTCOME')) ||
-    safeString(extractFallbackOverview(readme)) ||
-    safeString(repo.description);
+    safeString(extractFallbackOverview(readme));
+  const repoDescription = safeString(repo.description);
+  const descriptionBlocks = normalizeDescriptionBlocks(
+    meta,
+    problem,
+    explicitOutcome,
+    repoDescription
+  );
+  const outcome =
+    explicitOutcome ||
+    flattenDescriptionBlocks(descriptionBlocks) ||
+    repoDescription;
   const impactMetric =
     safeString(meta.impactMetric) || safeString(extractMarker(readme, 'IMPACT'));
   const schemaSnippet =
@@ -417,6 +507,7 @@ function mapRepoToProject(
     githubUrl: safeString(repo.url) || undefined,
     githubRepo: `paarthjaiswal/${repo.name}`,
     skills,
+    descriptionBlocks,
     hrSummary: {
       problem,
       outcome,

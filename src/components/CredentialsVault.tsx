@@ -31,7 +31,7 @@ export function CredentialsVault({
           cred.proofType !== 'pdf' &&
           cred.proofType !== 'none';
         return (
-          <div key={col.key} className="space-y-1.5">
+          <div key={col.key} className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               {showCredentialCode && (
                 <>
@@ -53,7 +53,7 @@ export function CredentialsVault({
                 {cell.status}
               </span>
             </div>
-            <h3 className="text-sm font-medium text-[#fefae0] sm:text-[15px]">
+            <h3 className="break-words text-sm font-medium leading-snug text-[#fefae0] sm:text-[15px]">
               {cell.title}
             </h3>
           </div>
@@ -63,23 +63,27 @@ export function CredentialsVault({
       case 'issuerAndSkills': {
         const cell = cred.columns.issuerAndSkills;
         return (
-          <div key={col.key} className="space-y-1.5">
-            <div className="text-xs text-[#fefae0]/85">{cell.issuer}</div>
-            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[#fefae0]/65">
-              {cell.skills.map((sk, idx) => (
-                <span
-                  key={sk}
-                  className={`inline-flex items-center gap-1.5 ${
-                    activeSkill === sk ? 'text-[#dda15e]' : ''
-                  }`}
-                >
-                  <span>{sk}</span>
-                  {idx < cell.skills.length - 1 && (
-                    <span aria-hidden="true">·</span>
-                  )}
-                </span>
-              ))}
+          <div key={col.key} className="min-w-0 space-y-1.5">
+            <div className="break-words text-xs text-[#fefae0]/85">
+              {cell.issuer || '—'}
             </div>
+            {cell.skills.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[#fefae0]/65">
+                {cell.skills.map((sk, idx) => (
+                  <span
+                    key={sk}
+                    className={`inline-flex items-center gap-1.5 ${
+                      activeSkill === sk ? 'text-[#dda15e]' : ''
+                    }`}
+                  >
+                    <span>{sk}</span>
+                    {idx < cell.skills.length - 1 && (
+                      <span aria-hidden="true">·</span>
+                    )}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         );
       }
@@ -88,9 +92,9 @@ export function CredentialsVault({
         return (
           <div
             key={col.key}
-            className="font-mono text-xs tabular-nums text-[#fefae0]/75"
+            className="min-w-0 font-mono text-xs tabular-nums text-[#fefae0]/75"
           >
-            {cred.columns.issueDate}
+            {cred.columns.issueDate || '—'}
           </div>
         );
 
@@ -116,7 +120,7 @@ export function CredentialsVault({
         return (
           <div
             key={col.key}
-            className="flex flex-wrap items-center justify-start gap-2 lg:justify-end"
+            className="flex min-w-0 flex-wrap items-center justify-start gap-2 md:justify-self-end md:justify-end md:text-right"
           >
             {showPdfAction && (
               <a
@@ -197,11 +201,15 @@ export function CredentialsVault({
       {/* Dynamic 4-Column Tabular Ledger driven by /api/certifications */}
       <div className="overflow-hidden rounded-2xl border-[1.5px] border-[#82934e]/65 bg-[#16200d]/90 shadow-lg shadow-black/40 backdrop-blur-md">
         {columns.length > 0 && (
-          <div className="hidden grid-cols-[1.6fr_1.1fr_0.85fr_auto] items-center gap-6 border-b-[1.5px] border-[#82934e]/50 bg-[#0d1407]/85 px-6 py-3.5 font-mono text-[11px] text-[#fefae0]/70 lg:grid">
+          <div className="hidden md:grid md:grid-cols-[minmax(0,1.7fr)_minmax(0,1.15fr)_minmax(0,0.85fr)_150px] md:items-center md:gap-x-6 border-b-[1.5px] border-[#82934e]/50 bg-[#0d1407]/85 px-6 py-3.5 font-mono text-[11px] text-[#fefae0]/70">
             {columns.map((col) => (
               <span
                 key={col.key}
-                className={col.align === 'right' ? 'text-right' : 'text-left'}
+                className={
+                  col.align === 'right'
+                    ? 'md:justify-self-end md:text-right'
+                    : 'text-left'
+                }
               >
                 {col.label}
               </span>
@@ -232,7 +240,7 @@ export function CredentialsVault({
               return (
                 <div
                   key={cred.id}
-                  className={`grid grid-cols-1 items-center gap-4 px-6 py-4 transition-opacity duration-200 sm:py-5 lg:grid-cols-[1.6fr_1.1fr_0.85fr_auto] lg:gap-6 ${
+                  className={`grid grid-cols-1 gap-4 px-6 py-4 transition-opacity duration-200 sm:py-5 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1.15fr)_minmax(0,0.85fr)_150px] md:items-center md:gap-x-6 ${
                     matches ? 'opacity-100 hover:bg-[#606c38]/15' : 'opacity-25'
                   }`}
                 >

@@ -58,7 +58,7 @@ export function BentoCardShell({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`group relative flex h-auto min-h-full flex-col justify-between overflow-hidden rounded-2xl border-[1.5px] bg-[#16200d]/90 p-7 shadow-lg shadow-black/40 backdrop-blur-md transition-[opacity,border-color,transform] duration-200 sm:p-8 ${
+      className={`group relative flex w-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border-[1.5px] bg-[#16200d]/90 p-7 shadow-lg shadow-black/40 backdrop-blur-md transition-[opacity,border-color,transform] duration-200 sm:p-8 ${
         isDimmed
           ? 'border-[#606c38]/30 opacity-30'
           : isHighlighted
@@ -135,28 +135,36 @@ export function BentoCardShell({
           )}
         </div>
 
-        {(project.hrSummary.problem || project.hrSummary.outcome) && (
+        {project.descriptionBlocks.length > 0 && (
           <div className="my-4 space-y-3.5">
-            {project.hrSummary.problem && (
-              <div className="space-y-1 border-l-2 border-[#82934e]/60 pl-3">
-                <div className="font-mono text-[10px] font-semibold tracking-wider uppercase text-[#dda15e]/85">
-                  Problem
-                </div>
-                <p className="text-sm leading-relaxed text-[#fefae0]/85">
-                  {project.hrSummary.problem}
-                </p>
+            {project.descriptionBlocks.map((block, idx) => (
+              <div
+                key={`${block.label ?? 'block'}-${idx}`}
+                className={`space-y-1.5 border-l-2 pl-3 ${
+                  idx % 2 === 0
+                    ? 'border-[#82934e]/60'
+                    : 'border-[#dda15e]/60'
+                }`}
+              >
+                {block.label && (
+                  <div className="font-mono text-[10px] font-semibold tracking-wider uppercase text-[#dda15e]/85">
+                    {block.label}
+                  </div>
+                )}
+                {block.text && (
+                  <p className="text-sm leading-relaxed text-[#fefae0]/85 whitespace-pre-line">
+                    {block.text}
+                  </p>
+                )}
+                {block.bullets && block.bullets.length > 0 && (
+                  <ul className="list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-[#fefae0]/85">
+                    {block.bullets.map((bullet, bIdx) => (
+                      <li key={`${bIdx}-${bullet.slice(0, 16)}`}>{bullet}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
-            )}
-            {project.hrSummary.outcome && (
-              <div className="space-y-1 border-l-2 border-[#dda15e]/60 pl-3">
-                <div className="font-mono text-[10px] font-semibold tracking-wider uppercase text-[#dda15e]/85">
-                  Outcome
-                </div>
-                <p className="text-sm leading-relaxed text-[#fefae0]/90">
-                  {project.hrSummary.outcome}
-                </p>
-              </div>
-            )}
+            ))}
           </div>
         )}
       </div>

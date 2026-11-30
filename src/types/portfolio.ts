@@ -85,6 +85,12 @@ export type PlaygroundKind =
   | 'cslr'
   | 'mcp_evaliq';
 
+export interface ProjectDescriptionBlock {
+  label?: string;
+  text?: string;
+  bullets?: string[];
+}
+
 export interface ProjectItem {
   id: string;
   order?: number;
@@ -99,6 +105,7 @@ export interface ProjectItem {
   githubUrl?: string;
   githubRepo?: string;
   skills: string[];
+  descriptionBlocks: ProjectDescriptionBlock[];
   hrSummary: {
     problem: string;
     outcome: string;

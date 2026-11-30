@@ -85,7 +85,7 @@ export const SKILL_CATEGORIES_RECORDS: SkillCategory[] = [
   },
 ];
 
-export const PROJECT_RECORDS: ProjectItem[] = [
+const RAW_PROJECT_RECORDS: Omit<ProjectItem, 'descriptionBlocks'>[] = [
   {
     id: 'chip8-wasm',
     title: 'Web-Based CHIP-8 Emulator',
@@ -275,6 +275,18 @@ export const PROJECT_RECORDS: ProjectItem[] = [
     stackTags: ['React', 'Node.js', 'MongoDB', 'Docker', 'AWS EC2', 'MCP', 'EvalIQ'],
   },
 ];
+
+export const PROJECT_RECORDS: ProjectItem[] = RAW_PROJECT_RECORDS.map((proj) => ({
+  ...proj,
+  descriptionBlocks: [
+    ...(proj.hrSummary.problem
+      ? [{ label: 'Problem', text: proj.hrSummary.problem }]
+      : []),
+    ...(proj.hrSummary.outcome
+      ? [{ label: 'Outcome', text: proj.hrSummary.outcome }]
+      : []),
+  ],
+}));
 
 export const CERTIFICATION_COLUMNS: CertificationColumn[] = [
   { key: 'credential', label: 'Credential / Milestone', align: 'left' },

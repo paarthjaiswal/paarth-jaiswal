@@ -49,7 +49,31 @@ function hasExpandableSpecs(project: ProjectItem): boolean {
   return hasTechSpecs || hasPlayground;
 }
 
+function useIsDesktop(): boolean {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 1024px)').matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const media = window.matchMedia('(min-width: 1024px)');
+    setIsDesktop(media.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+
+  return isDesktop;
+}
+
+type ProjectSegment =
+  | { type: 'wide'; project: ProjectItem }
+  | { type: 'masonry'; projects: ProjectItem[] };
+
 export default function App() {
+  const isDesktop = useIsDesktop();
   const [portfolio, setPortfolio] = useState<PortfolioBundle | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -165,6 +189,29 @@ export default function App() {
     () => projectsList.filter(hasExpandableSpecs).map((p) => p.id),
     [projectsList]
   );
+
+  const projectSegments = useMemo<ProjectSegment[]>(() => {
+    const segments: ProjectSegment[] = [];
+    let currentMasonry: ProjectItem[] = [];
+
+    for (const project of projectsList) {
+      if (project.span === '2x1' || project.span === '2x2') {
+        if (currentMasonry.length > 0) {
+          segments.push({ type: 'masonry', projects: currentMasonry });
+          currentMasonry = [];
+        }
+        segments.push({ type: 'wide', project });
+      } else {
+        currentMasonry.push(project);
+      }
+    }
+
+    if (currentMasonry.length > 0) {
+      segments.push({ type: 'masonry', projects: currentMasonry });
+    }
+
+    return segments;
+  }, [projectsList]);
 
   const allProjectsExpanded =
     expandableProjectIds.length > 0 &&
@@ -636,35 +683,69 @@ export default function App() {
               <code className="font-mono text-[#dda15e]">/api/projects</code>.
             </div>
           ) : (
-            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
-              {projectsList.map((project, index) => {
-                const isMatch =
-                  !activeSkill || project.skills.includes(activeSkill);
-                const isHighlighted = Boolean(activeSkill && isMatch);
-                const isDimmed = Boolean(activeSkill && !isMatch);
-                const canExpand = hasExpandableSpecs(project);
-                const isExpanded = expandedProjectIds.has(project.id);
+            <div className="flex flex-col gap-8">
+              {projectSegments.map((segment, segIndex) => {
+                const renderCard = (project: ProjectItem) => {
+                  const isMatch =
+                    !activeSkill || project.skills.includes(activeSkill);
+                  const isHighlighted = Boolean(activeSkill && isMatch);
+                  const isDimmed = Boolean(activeSkill && !isMatch);
+                  const canExpand = hasExpandableSpecs(project);
+                  const isExpanded = expandedProjectIds.has(project.id);
 
-                const spanClasses =
-                  project.span === '2x1' || project.span === '2x2'
-                    ? 'lg:col-span-2'
-                    : index === projectsList.length - 1 && !project.span
-                    ? 'lg:col-span-2'
-                    : '';
+                  return (
+                    <BentoCardShell
+                      key={project.id}
+                      project={project}
+                      isExpanded={isExpanded}
+                      canExpand={canExpand}
+                      onToggleExpand={() => toggleProjectSpecs(project.id)}
+                      isHighlighted={isHighlighted}
+                      isDimmed={isDimmed}
+                    >
+                      {(detailed) => renderProjectPreview(project, detailed)}
+                    </BentoCardShell>
+                  );
+                };
+
+                if (segment.type === 'wide') {
+                  return (
+                    <div key={`wide-${segment.project.id}`} className="w-full">
+                      {renderCard(segment.project)}
+                    </div>
+                  );
+                }
+
+                if (!isDesktop) {
+                  return (
+                    <div
+                      key={`masonry-mobile-${segIndex}`}
+                      className="flex flex-col gap-8"
+                    >
+                      {segment.projects.map(renderCard)}
+                    </div>
+                  );
+                }
+
+                const leftProjects = segment.projects.filter(
+                  (_, idx) => idx % 2 === 0
+                );
+                const rightProjects = segment.projects.filter(
+                  (_, idx) => idx % 2 === 1
+                );
 
                 return (
-                  <BentoCardShell
-                    key={project.id}
-                    project={project}
-                    isExpanded={isExpanded}
-                    canExpand={canExpand}
-                    onToggleExpand={() => toggleProjectSpecs(project.id)}
-                    isHighlighted={isHighlighted}
-                    isDimmed={isDimmed}
-                    className={spanClasses}
+                  <div
+                    key={`masonry-desktop-${segIndex}`}
+                    className="grid grid-cols-2 items-start gap-8"
                   >
-                    {(detailed) => renderProjectPreview(project, detailed)}
-                  </BentoCardShell>
+                    <div className="flex min-w-0 flex-col gap-8">
+                      {leftProjects.map(renderCard)}
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-8">
+                      {rightProjects.map(renderCard)}
+                    </div>
+                  </div>
                 );
               })}
             </div>

@@ -7,6 +7,7 @@ import type {
   PortfolioBundle,
   ProfileApiResponse,
   ProfileData,
+  ProjectDescriptionBlock,
   ProjectItem,
   ProjectsApiResponse,
   SkillCategory,
@@ -352,9 +353,57 @@ function mapSanitySkills(rawSkills: SanitySkillRaw[] | null): SkillCategory[] {
   return Array.from(grouped.values());
 }
 
+function normalizeDescriptionBlocks(
+  rawBlocks: unknown,
+  problem: string,
+  outcome: string
+): ProjectDescriptionBlock[] {
+  const blocks: ProjectDescriptionBlock[] = [];
+  if (Array.isArray(rawBlocks)) {
+    for (const item of rawBlocks) {
+      if (!item || typeof item !== 'object') continue;
+      const raw = item as {
+        label?: unknown;
+        text?: unknown;
+        bullets?: unknown;
+      };
+      const label = safeOptionalTrim(raw.label);
+      const text = safeOptionalTrim(raw.text);
+      const bullets = safeStringArray(raw.bullets);
+      if (text || bullets.length > 0) {
+        blocks.push({
+          ...(label ? { label } : {}),
+          ...(text ? { text } : {}),
+          ...(bullets.length > 0 ? { bullets } : {}),
+        });
+      }
+    }
+  }
+
+  if (blocks.length === 0) {
+    if (problem) blocks.push({ label: 'Problem', text: problem });
+    if (outcome) blocks.push({ label: 'Outcome', text: outcome });
+  }
+
+  return blocks;
+}
+
 function normalizeProjectItem(item: Partial<ProjectItem> | null | undefined): ProjectItem {
   const stackTags = safeStringArray(item?.stackTags);
   const skills = safeStringArray(item?.skills);
+  const problem = safeTrim(item?.hrSummary?.problem);
+  const rawOutcome = safeTrim(item?.hrSummary?.outcome);
+  const descriptionBlocks = normalizeDescriptionBlocks(
+    item?.descriptionBlocks,
+    problem,
+    rawOutcome
+  );
+  const outcome =
+    rawOutcome ||
+    descriptionBlocks
+      .map((b) => [b.text, b.bullets?.join('; ')].filter(Boolean).join(' '))
+      .filter(Boolean)
+      .join(' ');
 
   return {
     id: safeTrim(item?.id) || 'project',
@@ -378,9 +427,10 @@ function normalizeProjectItem(item: Partial<ProjectItem> | null | undefined): Pr
     githubUrl: safeOptionalTrim(item?.githubUrl),
     githubRepo: safeOptionalTrim(item?.githubRepo),
     skills: skills.length > 0 ? skills : stackTags,
+    descriptionBlocks,
     hrSummary: {
-      problem: safeTrim(item?.hrSummary?.problem),
-      outcome: safeTrim(item?.hrSummary?.outcome),
+      problem,
+      outcome,
       impactMetric: safeTrim(item?.hrSummary?.impactMetric),
       roleFit: safeTrim(item?.hrSummary?.roleFit),
     },
