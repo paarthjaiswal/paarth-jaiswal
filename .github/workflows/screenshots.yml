@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install Playwright and Supabase client (isolated from app package.json)
+      - name: Install Playwright and Supabase client
         run: |
           mkdir -p /tmp/pw-runner
           cd /tmp/pw-runner
@@ -27,9 +27,10 @@ jobs:
 
       - name: Capture and upload project screenshots
         env:
-          NODE_PATH: /tmp/pw-runner/node_modules
           GITHUB_OWNER: ${{ github.repository_owner }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: node scripts/capture-previews.ts
+        run: |
+          cp scripts/capture-previews.ts /tmp/pw-runner/capture-previews.ts
+          node /tmp/pw-runner/capture-previews.ts
