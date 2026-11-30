@@ -5,32 +5,28 @@ import {
   Copy,
   FileDown,
   Filter,
-  Layers,
   Search,
   Terminal,
   X,
 } from 'lucide-react';
-import type { AudienceMode } from '../types/portfolio';
 
 export interface CommandAction {
   id: string;
   label: string;
-  group: 'Quick Actions' | 'Perspective' | 'Filter by Stack' | 'Navigate';
+  group: 'Quick Actions' | 'Filter by Stack' | 'Navigate';
   hint?: string;
-  icon: 'pdf' | 'copy' | 'mode' | 'filter' | 'json' | 'nav';
+  icon: 'pdf' | 'copy' | 'filter' | 'json' | 'nav';
   onSelect: () => void;
 }
 
 interface CommandPaletteProps {
   open: boolean;
   onClose: () => void;
-  mode: AudienceMode;
   activeSkill: string | null;
   profileName: string;
   profileEmail: string;
   commitHash: string;
   availableSkills: string[];
-  onToggleMode: () => void;
   onDownloadResume: () => void;
   onCopyEmail: () => void;
   onSelectSkill: (skill: string | null) => void;
@@ -41,13 +37,11 @@ interface CommandPaletteProps {
 export function CommandPalette({
   open,
   onClose,
-  mode,
   activeSkill,
   profileName,
   profileEmail,
   commitHash,
   availableSkills,
-  onToggleMode,
   onDownloadResume,
   onCopyEmail,
   onSelectSkill,
@@ -80,20 +74,6 @@ export function CommandPalette({
         icon: 'copy',
         onSelect: () => {
           onCopyEmail();
-          onClose();
-        },
-      },
-      {
-        id: 'toggle-mode',
-        label:
-          mode === 'hr'
-            ? 'Switch to Deep Spec (Tech) Mode'
-            : 'Switch to Overview (HR) Mode',
-        group: 'Perspective',
-        hint: mode === 'hr' ? 'Architecture & Schemas' : 'Impact & Readiness',
-        icon: 'mode',
-        onSelect: () => {
-          onToggleMode();
           onClose();
         },
       },
@@ -171,14 +151,12 @@ export function CommandPalette({
     activeSkill,
     availableSkills,
     commitHash,
-    mode,
     onClose,
     onCopyEmail,
     onDownloadResume,
     onJumpTo,
     onOpenTelemetry,
     onSelectSkill,
-    onToggleMode,
     profileEmail,
     profileName,
   ]);
@@ -230,8 +208,6 @@ export function CommandPalette({
         return <FileDown className="h-4 w-4 text-[#bc6c25]" />;
       case 'copy':
         return <Copy className="h-4 w-4 text-[#dda15e]" />;
-      case 'mode':
-        return <Layers className="h-4 w-4 text-[#dda15e]" />;
       case 'json':
         return <Braces className="h-4 w-4 text-[#dda15e]" />;
       case 'filter':

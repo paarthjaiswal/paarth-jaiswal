@@ -6,6 +6,7 @@ import type {
 
 interface VercelLikeRequest {
   method?: string;
+  headers?: Record<string, string | string[] | undefined>;
   query?: Record<string, string | string[] | undefined>;
 }
 
@@ -61,6 +62,12 @@ interface PortfolioMetaBlock {
   techStack?: unknown;
   liveUrl?: unknown;
   roleFit?: unknown;
+  problem?: unknown;
+  outcome?: unknown;
+  impactMetric?: unknown;
+  architectureFlow?: unknown;
+  benchmarks?: unknown;
+  schemaSnippet?: unknown;
 }
 
 const GITHUB_GRAPHQL_ENDPOINT = 'https://api.github.com/graphql';
@@ -136,6 +143,15 @@ function extractMarker(readme: string, markerName: string): string | null {
     return startEndMatch[1].trim();
   }
 
+  const singleCommentStartEndRegex = new RegExp(
+    `<!--\\s*PORTFOLIO:${escaped}:START(?:\\s*:|\\s+)([\\s\\S]*?)PORTFOLIO:${escaped}:END\\s*-->`,
+    'i'
+  );
+  const singleCommentMatch = readme.match(singleCommentStartEndRegex);
+  if (singleCommentMatch?.[1] !== undefined) {
+    return singleCommentMatch[1].trim();
+  }
+
   const openCloseRegex = new RegExp(
     `<!--\\s*PORTFOLIO:${escaped}\\s*-->([\\s\\S]*?)<!--\\s*\\/PORTFOLIO:${escaped}\\s*-->`,
     'i'
@@ -165,16 +181,24 @@ function extractFallbackOverview(readme: string): string | null {
   return match?.[1] ? match[1].trim() : null;
 }
 
-function parseMetaBlock(readme: string): PortfolioMetaBlock {
+function parseMetaBlock(readme: string, repoName: string): PortfolioMetaBlock {
   const raw = extractMarker(readme, 'META');
   if (!raw) return {};
   try {
     const cleaned = stripCodeFences(raw);
     const parsed = JSON.parse(cleaned);
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? (parsed as PortfolioMetaBlock)
-      : {};
-  } catch {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      console.warn(
+        `[/api/projects] PORTFOLIO:META in "${repoName}" must be a JSON object.`
+      );
+      return {};
+    }
+    return parsed as PortfolioMetaBlock;
+  } catch (error) {
+    console.warn(
+      `[/api/projects] Failed to parse PORTFOLIO:META JSON for "${repoName}":`,
+      error instanceof Error ? error.message : error
+    );
     return {};
   }
 }
@@ -260,27 +284,60 @@ function normalizePlaygroundId(value: unknown): PlaygroundKind | null {
   return null;
 }
 
+function extractHostname(rawUrl?: string | null): string | null {
+  if (!rawUrl) return null;
+  try {
+    const withProtocol = /^https?:\/\//i.test(rawUrl)
+      ? rawUrl
+      : `https://${rawUrl}`;
+    return new URL(withProtocol).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+function isPortfolioOwnDomain(
+  liveUrl: string | undefined,
+  requestHost?: string | null
+): boolean {
+  const targetHost = extractHostname(liveUrl);
+  if (!targetHost) return false;
+
+  const selfHosts = new Set<string>(
+    [
+      extractHostname(process.env.APP_URL),
+      extractHostname(process.env.VERCEL_URL),
+      extractHostname(process.env.VERCEL_PROJECT_PRODUCTION_URL),
+      extractHostname(requestHost),
+    ].filter((h): h is string => Boolean(h))
+  );
+
+  return selfHosts.has(targetHost);
+}
+
 function normalizePreviewType(
   value: unknown,
   playgroundType: PlaygroundKind | null,
   liveUrl: string | undefined,
-  previewImageUrl: string | undefined
+  previewImageUrl: string | undefined,
+  requestHost?: string | null
 ): 'playground' | 'iframe' | 'image' | undefined {
   const s = safeString(value);
   if (s === 'playground' || s === 'iframe' || s === 'image') {
     return s;
   }
   if (playgroundType) return 'playground';
+  if (liveUrl && !isPortfolioOwnDomain(liveUrl, requestHost)) return 'iframe';
   if (previewImageUrl) return 'image';
-  if (liveUrl) return 'iframe';
   return undefined;
 }
 
 function mapRepoToProject(
-  repo: GitHubRepoNode
+  repo: GitHubRepoNode,
+  requestHost?: string | null
 ): { project: ProjectItem; order: number; updatedAtMs: number } {
   const readme = repo.readmeUpper?.text ?? repo.readmeLower?.text ?? '';
-  const meta = parseMetaBlock(readme);
+  const meta = parseMetaBlock(readme, repo.name);
 
   const topics = (repo.repositoryTopics?.nodes ?? [])
     .map((node) => safeString(node?.topic?.name))
@@ -304,18 +361,35 @@ function mapRepoToProject(
     meta.previewType,
     playgroundType,
     liveUrl,
-    previewImageUrl
+    previewImageUrl,
+    requestHost
   );
 
-  const problem = safeString(extractMarker(readme, 'PROBLEM'));
+  const problem =
+    safeString(meta.problem) || safeString(extractMarker(readme, 'PROBLEM'));
   const outcome =
+    safeString(meta.outcome) ||
     safeString(extractMarker(readme, 'OUTCOME')) ||
     safeString(extractFallbackOverview(readme)) ||
     safeString(repo.description);
-  const impactMetric = safeString(extractMarker(readme, 'IMPACT'));
-  const schemaSnippet = stripCodeFences(safeString(extractMarker(readme, 'SCHEMA')));
-  const architectureFlow = parseArchitecture(readme);
-  const benchmarks = parseBenchmarks(readme);
+  const impactMetric =
+    safeString(meta.impactMetric) || safeString(extractMarker(readme, 'IMPACT'));
+  const schemaSnippet =
+    safeString(meta.schemaSnippet) ||
+    stripCodeFences(safeString(extractMarker(readme, 'SCHEMA')));
+  const metaArchitecture = safeStringList(meta.architectureFlow);
+  const architectureFlow =
+    metaArchitecture.length > 0 ? metaArchitecture : parseArchitecture(readme);
+  const metaBenchmarks = Array.isArray(meta.benchmarks)
+    ? meta.benchmarks
+        .map((item) => ({
+          label: safeString((item as { label?: unknown })?.label),
+          value: safeString((item as { value?: unknown })?.value),
+        }))
+        .filter((b) => Boolean(b.label && b.value))
+    : [];
+  const benchmarks =
+    metaBenchmarks.length > 0 ? metaBenchmarks : parseBenchmarks(readme);
 
   const order =
     typeof meta.order === 'number' && Number.isFinite(meta.order)
@@ -362,7 +436,8 @@ function mapRepoToProject(
 }
 
 export async function fetchGitHubProjectsResponse(
-  skillFilter?: string | null
+  skillFilter?: string | null,
+  requestHost?: string | null
 ): Promise<ProjectsApiResponse> {
   const token = process.env.GITHUB_TOKEN?.trim();
   if (!token) {
@@ -400,7 +475,7 @@ export async function fetchGitHubProjectsResponse(
   );
 
   const mapped = nodes
-    .map(mapRepoToProject)
+    .map((node) => mapRepoToProject(node, requestHost))
     .sort((a, b) => {
       if (a.order !== b.order) return a.order - b.order;
       return b.updatedAtMs - a.updatedAtMs;
@@ -435,9 +510,11 @@ export default async function handler(
 
   const rawSkill = req.query?.skill;
   const skillFilter = Array.isArray(rawSkill) ? rawSkill[0] : rawSkill ?? null;
+  const rawHost = req.headers?.['x-forwarded-host'] ?? req.headers?.host;
+  const requestHost = Array.isArray(rawHost) ? rawHost[0] : rawHost ?? null;
 
   try {
-    const payload = await fetchGitHubProjectsResponse(skillFilter);
+    const payload = await fetchGitHubProjectsResponse(skillFilter, requestHost);
     res.setHeader(
       'Cache-Control',
       's-maxage=300, stale-while-revalidate=3600'

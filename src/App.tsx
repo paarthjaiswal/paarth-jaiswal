@@ -15,9 +15,9 @@ import {
   X,
 } from 'lucide-react';
 import type {
-  AudienceMode,
   CredentialItem,
   PortfolioBundle,
+  ProjectItem,
 } from './types/portfolio';
 import {
   fetchAllPortfolioSections,
@@ -26,6 +26,7 @@ import {
 import { generateAndDownloadResumePdf } from './utils/pdfGenerator';
 import { AmbientGridSpotlight } from './components/AmbientGridSpotlight';
 import { BentoCardShell } from './components/BentoCardShell';
+import { ScaledIframePreview } from './components/ScaledIframePreview';
 import { Chip8Playground } from './components/playgrounds/Chip8Playground';
 import { RentsMapPlayground } from './components/playgrounds/RentsMapPlayground';
 import { ShopFloorSparkline } from './components/playgrounds/ShopFloorSparkline';
@@ -38,14 +39,26 @@ import { CredentialDrawer, TelemetryDrawer } from './components/Drawers';
 
 const FALLBACK_HERO_PORTRAIT = '/assets/aistudio/fall1_0a9e5228.jpeg';
 
+function hasExpandableSpecs(project: ProjectItem): boolean {
+  const hasTechSpecs =
+    project.techSpec.architectureFlow.length > 0 ||
+    project.techSpec.benchmarks.length > 0 ||
+    Boolean(project.techSpec.schemaSnippet.trim());
+  const hasPlayground =
+    project.previewType === 'playground' && Boolean(project.playgroundType);
+  return hasTechSpecs || hasPlayground;
+}
+
 export default function App() {
   const [portfolio, setPortfolio] = useState<PortfolioBundle | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [mode, setMode] = useState<AudienceMode>('hr');
   const [activeSkill, setActiveSkill] = useState<string | null>(null);
+  const [expandedProjectIds, setExpandedProjectIds] = useState<Set<string>>(
+    () => new Set()
+  );
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [isTelemetryOpen, setIsTelemetryOpen] = useState(false);
   const [verifyingCredential, setVerifyingCredential] =
@@ -148,6 +161,33 @@ export default function App() {
     return list;
   }, [portfolio]);
 
+  const expandableProjectIds = useMemo(
+    () => projectsList.filter(hasExpandableSpecs).map((p) => p.id),
+    [projectsList]
+  );
+
+  const allProjectsExpanded =
+    expandableProjectIds.length > 0 &&
+    expandableProjectIds.every((id) => expandedProjectIds.has(id));
+
+  const toggleProjectSpecs = useCallback((projectId: string) => {
+    setExpandedProjectIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(projectId)) {
+        next.delete(projectId);
+      } else {
+        next.add(projectId);
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleAllProjectSpecs = useCallback(() => {
+    setExpandedProjectIds(() =>
+      allProjectsExpanded ? new Set() : new Set(expandableProjectIds)
+    );
+  }, [allProjectsExpanded, expandableProjectIds]);
+
   const heroPhotoUrl =
     profile?.defaultHeroPortraitUrl || FALLBACK_HERO_PORTRAIT;
 
@@ -213,31 +253,24 @@ export default function App() {
   ) => {
     if (project.previewType === 'image' && project.previewImageUrl) {
       return (
-        <div className="overflow-hidden rounded-xl border border-[#606c38]/35 bg-[#18220f]">
+        <div className="w-full shrink-0 aspect-[16/10] min-h-[220px] sm:min-h-[260px] overflow-hidden rounded-xl border-[1.5px] border-[#82934e]/60 bg-[#0d1407]">
           <img
             src={project.previewImageUrl}
             alt={project.title}
             referrerPolicy="no-referrer"
-            className="h-52 w-full object-cover"
+            className="h-full w-full object-cover"
           />
         </div>
       );
     }
     if (project.previewType === 'iframe' && project.liveUrl) {
-      const safeLiveUrl = getSafeHref(project.liveUrl);
-      if (safeLiveUrl !== '#') {
-        return (
-          <div className="overflow-hidden rounded-xl border border-[#606c38]/35 bg-[#18220f]">
-            <iframe
-              src={safeLiveUrl}
-              title={project.title}
-              loading="lazy"
-              sandbox="allow-scripts allow-same-origin"
-              className="h-56 w-full border-0"
-            />
-          </div>
-        );
-      }
+      return (
+        <ScaledIframePreview
+          src={project.liveUrl}
+          title={project.title}
+          interactive={detailed}
+        />
+      );
     }
     return renderPlayground(project.playgroundType, detailed);
   };
@@ -288,8 +321,8 @@ export default function App() {
             </a>
           </nav>
 
-          {/* Zone 3: Primary CTA + Simple Perspective Toggle */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Zone 3: 1 Primary CTA */}
+          <div className="shrink-0">
             <button
               type="button"
               onClick={handleDownloadResume}
@@ -298,29 +331,6 @@ export default function App() {
             >
               <FileDown className="h-3.5 w-3.5" />
               Download Resume
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setMode((prev) => (prev === 'hr' ? 'tech' : 'hr'))
-              }
-              aria-pressed={mode === 'tech'}
-              aria-label={
-                mode === 'hr'
-                  ? 'Switch to Deep Spec (Tech) mode'
-                  : 'Switch to Overview (HR) mode'
-              }
-              className={`inline-flex items-center justify-center rounded-lg border-[1.5px] p-2 transition-colors ${
-                mode === 'tech'
-                  ? 'border-[#dda15e] bg-[#dda15e] text-[#0d1407]'
-                  : 'border-[#82934e]/80 bg-[#0d1407]/90 text-[#fefae0] hover:border-[#dda15e] hover:text-[#dda15e]'
-              }`}
-            >
-              {mode === 'tech' ? (
-                <ChevronUp className="h-4 w-4" />
-              ) : (
-                <ChevronDown className="h-4 w-4" />
-              )}
             </button>
           </div>
         </div>
@@ -429,11 +439,7 @@ export default function App() {
                 </div>
 
                 <p className="text-lg leading-relaxed text-[#fefae0]/85">
-                  {profile
-                    ? mode === 'hr'
-                      ? profile.summaryHr
-                      : profile.summaryTech
-                    : ''}
+                  {profile?.summaryHr || ''}
                 </p>
 
                 {/* Direct Hero Contact & Social Links: Email, GitHub, LinkedIn */}
@@ -576,16 +582,43 @@ export default function App() {
               </h2>
             </div>
 
-            {activeSkill && (
-              <button
-                type="button"
-                onClick={() => setActiveSkill(null)}
-                className="inline-flex items-center gap-1.5 rounded-lg border-[1.5px] border-[#dda15e] bg-[#16200d] px-3.5 py-1.5 font-mono text-xs text-[#dda15e] transition-colors hover:bg-[#606c38]/40"
-              >
-                Active Filter: {activeSkill}
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
+            <div className="flex flex-wrap items-center gap-2.5">
+              {activeSkill && (
+                <button
+                  type="button"
+                  onClick={() => setActiveSkill(null)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border-[1.5px] border-[#dda15e] bg-[#16200d] px-3.5 py-1.5 font-mono text-xs text-[#dda15e] transition-colors hover:bg-[#606c38]/40"
+                >
+                  Active Filter: {activeSkill}
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+
+              {expandableProjectIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={toggleAllProjectSpecs}
+                  aria-expanded={allProjectsExpanded}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border-[1.5px] px-3 py-1.5 font-mono text-[11px] font-medium transition-colors whitespace-nowrap ${
+                    allProjectsExpanded
+                      ? 'border-[#dda15e] bg-[#dda15e] text-[#0d1407]'
+                      : 'border-[#82934e]/75 bg-[#0d1407]/85 text-[#fefae0]/90 hover:border-[#dda15e] hover:text-[#dda15e]'
+                  }`}
+                >
+                  {allProjectsExpanded ? (
+                    <>
+                      Collapse All Specs
+                      <ChevronUp className="h-3.5 w-3.5" />
+                    </>
+                  ) : (
+                    <>
+                      Expand All Specs
+                      <ChevronDown className="h-3.5 w-3.5 text-[#dda15e]" />
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
           </div>
 
           {loading ? (
@@ -603,12 +636,14 @@ export default function App() {
               <code className="font-mono text-[#dda15e]">/api/projects</code>.
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
               {projectsList.map((project, index) => {
                 const isMatch =
                   !activeSkill || project.skills.includes(activeSkill);
                 const isHighlighted = Boolean(activeSkill && isMatch);
                 const isDimmed = Boolean(activeSkill && !isMatch);
+                const canExpand = hasExpandableSpecs(project);
+                const isExpanded = expandedProjectIds.has(project.id);
 
                 const spanClasses =
                   project.span === '2x1' || project.span === '2x2'
@@ -621,7 +656,9 @@ export default function App() {
                   <BentoCardShell
                     key={project.id}
                     project={project}
-                    mode={mode}
+                    isExpanded={isExpanded}
+                    canExpand={canExpand}
+                    onToggleExpand={() => toggleProjectSpecs(project.id)}
                     isHighlighted={isHighlighted}
                     isDimmed={isDimmed}
                     className={spanClasses}
@@ -744,23 +781,11 @@ export default function App() {
       <CommandPalette
         open={isCommandOpen}
         onClose={() => setIsCommandOpen(false)}
-        mode={mode}
         activeSkill={activeSkill}
         profileName={profile?.name || 'Paarth Jaiswal'}
         profileEmail={profile?.email || 'emailforpaarth69@gmail.com'}
         commitHash={telemetry?.commitHash ?? '---'}
         availableSkills={availableSkills}
-        onToggleMode={() => {
-          setMode((prev) => {
-            const next = prev === 'hr' ? 'tech' : 'hr';
-            showToast(
-              next === 'tech'
-                ? 'Switched to Deep Spec (Tech) Mode'
-                : 'Switched to Overview (HR) Mode'
-            );
-            return next;
-          });
-        }}
         onDownloadResume={handleDownloadResume}
         onCopyEmail={handleCopyEmail}
         onSelectSkill={setActiveSkill}

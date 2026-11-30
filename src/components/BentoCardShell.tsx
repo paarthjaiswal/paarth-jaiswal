@@ -3,16 +3,19 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowRight,
   ArrowUpRight,
+  ChevronDown,
   ChevronUp,
   GitCommitHorizontal,
   Github,
 } from 'lucide-react';
-import type { AudienceMode, ProjectItem } from '../types/portfolio';
+import type { ProjectItem } from '../types/portfolio';
 import { getSafeHref } from '../services/portfolioApi';
 
 interface BentoCardShellProps {
   project: ProjectItem;
-  mode: AudienceMode;
+  isExpanded: boolean;
+  canExpand: boolean;
+  onToggleExpand: () => void;
   isHighlighted: boolean;
   isDimmed: boolean;
   className?: string;
@@ -21,7 +24,9 @@ interface BentoCardShellProps {
 
 export function BentoCardShell({
   project,
-  mode,
+  isExpanded,
+  canExpand,
+  onToggleExpand,
   isHighlighted,
   isDimmed,
   className = '',
@@ -29,18 +34,6 @@ export function BentoCardShell({
 }: BentoCardShellProps) {
   const cardRef = useRef<HTMLElement | null>(null);
   const [coords, setCoords] = useState({ x: -300, y: -300, hovering: false });
-  const [localExpanded, setLocalExpanded] = useState(false);
-
-  const isDetailed = mode === 'tech' || localExpanded;
-  const hasTechSpecs =
-    project.techSpec.architectureFlow.length > 0 ||
-    Boolean(project.techSpec.schemaSnippet) ||
-    project.techSpec.benchmarks.length > 0;
-  const hasInteractivePlayground =
-    Boolean(project.playgroundType) &&
-    project.previewType !== 'image' &&
-    project.previewType !== 'iframe';
-  const canInspectDemo = hasTechSpecs || hasInteractivePlayground;
 
   const safeGithubUrl = project.githubUrl ? getSafeHref(project.githubUrl) : '#';
   const safeLiveUrl = project.liveUrl ? getSafeHref(project.liveUrl) : '#';
@@ -65,7 +58,7 @@ export function BentoCardShell({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border-[1.5px] bg-[#16200d]/90 p-7 shadow-lg shadow-black/40 backdrop-blur-md transition-[opacity,border-color,transform] duration-200 sm:p-8 ${
+      className={`group relative flex h-auto min-h-full flex-col justify-between overflow-hidden rounded-2xl border-[1.5px] bg-[#16200d]/90 p-7 shadow-lg shadow-black/40 backdrop-blur-md transition-[opacity,border-color,transform] duration-200 sm:p-8 ${
         isDimmed
           ? 'border-[#606c38]/30 opacity-30'
           : isHighlighted
@@ -95,7 +88,7 @@ export function BentoCardShell({
             <span className="font-mono text-xs font-medium tracking-wide text-[#dda15e]">
               {project.subtitle}
             </span>
-            {isDetailed ? (
+            {isExpanded ? (
               project.techSpec.repoCommit && (
                 <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-[#dda15e] tabular-nums">
                   <GitCommitHorizontal className="h-3.5 w-3.5" />
@@ -112,25 +105,99 @@ export function BentoCardShell({
           </div>
         )}
 
-        <h3 className="text-xl font-semibold tracking-tight text-[#fefae0] sm:text-2xl">
-          {project.title}
-        </h3>
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-xl font-semibold tracking-tight text-[#fefae0] sm:text-2xl">
+            {project.title}
+          </h3>
+          {canExpand && (
+            <button
+              type="button"
+              onClick={onToggleExpand}
+              aria-expanded={isExpanded}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-md border-[1.5px] px-2.5 py-1 font-mono text-[11px] font-medium transition-colors whitespace-nowrap ${
+                isExpanded
+                  ? 'border-[#dda15e] bg-[#dda15e] text-[#0d1407]'
+                  : 'border-[#82934e]/75 bg-[#0d1407]/85 text-[#fefae0]/90 hover:border-[#dda15e] hover:text-[#dda15e]'
+              }`}
+            >
+              {isExpanded ? (
+                <>
+                  Hide Specs
+                  <ChevronUp className="h-3.5 w-3.5" />
+                </>
+              ) : (
+                <>
+                  Specs
+                  <ChevronDown className="h-3.5 w-3.5 text-[#dda15e]" />
+                </>
+              )}
+            </button>
+          )}
+        </div>
 
         {(project.hrSummary.problem || project.hrSummary.outcome) && (
-          <p className="text-sm leading-relaxed text-[#fefae0]/85 sm:text-[15px]">
-            {[project.hrSummary.problem, project.hrSummary.outcome]
-              .filter(Boolean)
-              .join(' ')}
-          </p>
+          <div className="my-4 space-y-3.5">
+            {project.hrSummary.problem && (
+              <div className="space-y-1 border-l-2 border-[#82934e]/60 pl-3">
+                <div className="font-mono text-[10px] font-semibold tracking-wider uppercase text-[#dda15e]/85">
+                  Problem
+                </div>
+                <p className="text-sm leading-relaxed text-[#fefae0]/85">
+                  {project.hrSummary.problem}
+                </p>
+              </div>
+            )}
+            {project.hrSummary.outcome && (
+              <div className="space-y-1 border-l-2 border-[#dda15e]/60 pl-3">
+                <div className="font-mono text-[10px] font-semibold tracking-wider uppercase text-[#dda15e]/85">
+                  Outcome
+                </div>
+                <p className="text-sm leading-relaxed text-[#fefae0]/90">
+                  {project.hrSummary.outcome}
+                </p>
+              </div>
+            )}
+          </div>
         )}
       </div>
 
-      {/* Interactive Preview / Progressive Disclosure Playground */}
-      <div className="relative z-10 my-6">{children(isDetailed)}</div>
+      {/* Interactive Preview / Progressive Disclosure Playground + Floating Top-Left Links */}
+      <div className="relative z-10 my-6 w-full shrink-0">
+        {(safeGithubUrl !== '#' || safeLiveUrl !== '#') && (
+          <div className="absolute top-2.5 left-2.5 z-20 flex flex-wrap items-center gap-1.5">
+            {safeGithubUrl !== '#' && (
+              <a
+                href={safeGithubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-black/70 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/90 whitespace-nowrap shrink-0"
+              >
+                <Github className="h-3 w-3 text-[#dda15e]" />
+                GitHub
+                <ArrowUpRight className="h-3 w-3 text-white/75" />
+              </a>
+            )}
+            {safeLiveUrl !== '#' && (
+              <a
+                href={safeLiveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-black/70 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/90 whitespace-nowrap shrink-0"
+              >
+                Live Demo
+                <ArrowUpRight className="h-3 w-3 text-[#dda15e]" />
+              </a>
+            )}
+          </div>
+        )}
+        {children(isExpanded)}
+      </div>
 
       {/* Technical Architecture Disclosure (Only in Deep Spec or Expanded Demo) */}
       <AnimatePresence initial={false}>
-        {isDetailed &&
+        {isExpanded &&
           (project.techSpec.architectureFlow.length > 0 ||
             project.techSpec.schemaSnippet ||
             project.techSpec.benchmarks.length > 0) && (
@@ -188,62 +255,16 @@ export function BentoCardShell({
           )}
       </AnimatePresence>
 
-      {/* Card Footer: Up to 4 clean stack tags + GitHub / Live links + Inspect Interactive Demo toggle */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t-[1.5px] border-[#82934e]/45 pt-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {project.stackTags.slice(0, 4).map((tag) => (
-            <span
-              key={tag}
-              className="rounded-md border-[1.5px] border-[#82934e]/75 bg-[#606c38]/35 px-2.5 py-1 font-mono text-[11px] text-[#fefae0]/95"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {safeGithubUrl !== '#' && (
-            <a
-              href={safeGithubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border-[1.5px] border-[#82934e]/75 bg-[#0d1407]/85 px-2.5 py-1 font-mono text-[11px] text-[#fefae0]/90 transition-colors hover:border-[#dda15e] hover:text-[#dda15e] whitespace-nowrap shrink-0"
-            >
-              <Github className="h-3.5 w-3.5 text-[#dda15e]" />
-              GitHub
-              <ArrowUpRight className="h-3 w-3 text-[#fefae0]/65" />
-            </a>
-          )}
-          {safeLiveUrl !== '#' && (
-            <a
-              href={safeLiveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border-[1.5px] border-[#dda15e]/70 bg-[#bc6c25]/20 px-2.5 py-1 font-mono text-[11px] text-[#dda15e] transition-colors hover:bg-[#dda15e] hover:text-[#0d1407] whitespace-nowrap shrink-0"
-            >
-              Live Demo
-              <ArrowUpRight className="h-3 w-3" />
-            </a>
-          )}
-          {mode === 'hr' && canInspectDemo && (
-            <button
-              type="button"
-              onClick={() => setLocalExpanded((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#dda15e] transition-colors hover:text-[#fefae0] whitespace-nowrap shrink-0"
-            >
-              {localExpanded ? (
-                <>
-                  Close Demo
-                  <ChevronUp className="h-3.5 w-3.5" />
-                </>
-              ) : (
-                <>
-                  Inspect Interactive Demo →
-                </>
-              )}
-            </button>
-          )}
-        </div>
+      {/* Card Footer: Up to 4 clean stack tags */}
+      <div className="relative z-10 flex flex-wrap items-center gap-2 border-t-[1.5px] border-[#82934e]/45 pt-4">
+        {project.stackTags.slice(0, 4).map((tag) => (
+          <span
+            key={tag}
+            className="rounded-md border-[1.5px] border-[#82934e]/75 bg-[#606c38]/35 px-2.5 py-1 font-mono text-[11px] text-[#fefae0]/95"
+          >
+            {tag}
+          </span>
+        ))}
       </div>
     </article>
   );
