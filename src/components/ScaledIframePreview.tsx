@@ -6,6 +6,7 @@ interface ScaledIframePreviewProps {
   src: string;
   title: string;
   posterUrl?: string;
+  fallbackPosterUrl?: string;
   isActive?: boolean;
   onActivate?: () => void;
   onDeactivate?: () => void;
@@ -18,6 +19,7 @@ export function ScaledIframePreview({
   src,
   title,
   posterUrl,
+  fallbackPosterUrl,
   isActive,
   onActivate,
   onDeactivate,
@@ -26,16 +28,30 @@ export function ScaledIframePreview({
   const [scale, setScale] = useState(0.35);
   const [internalActive, setInternalActive] = useState(false);
   const [iframeLoaded, setIframeLoaded] = useState(false);
-  const [posterFailed, setPosterFailed] = useState(false);
+  const [activePosterSrc, setActivePosterSrc] = useState<string | undefined>(
+    posterUrl ?? fallbackPosterUrl
+  );
 
   const safeSrc = getSafeHref(src);
-  const safePosterUrl = posterUrl ? getSafeHref(posterUrl) : '#';
-  const hasPoster = safePosterUrl !== '#' && !posterFailed;
+  const safePosterUrl = activePosterSrc ? getSafeHref(activePosterSrc) : '#';
+  const hasPoster = safePosterUrl !== '#';
   const active = isActive !== undefined ? isActive : internalActive;
 
   useEffect(() => {
-    setPosterFailed(false);
-  }, [posterUrl]);
+    setActivePosterSrc(posterUrl ?? fallbackPosterUrl);
+  }, [posterUrl, fallbackPosterUrl]);
+
+  const handlePosterError = () => {
+    if (
+      activePosterSrc === posterUrl &&
+      fallbackPosterUrl &&
+      fallbackPosterUrl !== posterUrl
+    ) {
+      setActivePosterSrc(fallbackPosterUrl);
+      return;
+    }
+    setActivePosterSrc(undefined);
+  };
 
   useEffect(() => {
     if (!active) {
@@ -123,7 +139,7 @@ export function ScaledIframePreview({
                 alt={`${title} desktop preview`}
                 decoding="async"
                 referrerPolicy="no-referrer"
-                onError={() => setPosterFailed(true)}
+                onError={handlePosterError}
                 className="h-full w-full object-cover object-top"
               />
             ) : (
@@ -156,7 +172,7 @@ export function ScaledIframePreview({
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
-              onError={() => setPosterFailed(true)}
+              onError={handlePosterError}
               className="h-full w-full object-cover object-top"
             />
           ) : (

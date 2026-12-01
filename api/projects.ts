@@ -331,6 +331,12 @@ function resolvePreviewImageUrl(
   const nameWithOwner =
     safeString(repo.nameWithOwner) || `paarthjaiswal/${repo.name}`;
   const branch = safeString(repo.defaultBranchRef?.name) || 'main';
+  const supabaseUrl = (
+    process.env.SUPABASE_URL || 'https://bnbagymzhblezhikpmfl.supabase.co'
+  ).replace(/\/+$/, '');
+  const supabaseBucket = (
+    process.env.SUPABASE_STORAGE_BUCKET || 'project-preview'
+  ).replace(/^\/+|\/+$/g, '');
 
   if (previewImage) {
     if (/^https?:\/\//i.test(previewImage)) {
@@ -338,32 +344,19 @@ function resolvePreviewImageUrl(
     }
 
     if (previewImage.startsWith('repo:')) {
-      const repoPath = previewImage
-        .slice('repo:'.length)
-        .replace(/^\.?\//, '');
+      const repoPath = previewImage.slice(5).replace(/^\/+/, '');
       return `https://raw.githubusercontent.com/${nameWithOwner}/${branch}/${repoPath}`;
     }
 
-    const supabaseUrl = safeString(process.env.SUPABASE_URL).replace(/\/+$/, '');
-    const supabaseBucket = safeString(process.env.SUPABASE_STORAGE_BUCKET).replace(
-      /^\/+|\/+$/g,
-      ''
-    );
-
-    if (supabaseUrl && supabaseBucket) {
-      return `${supabaseUrl}/storage/v1/object/public/${supabaseBucket}/${previewImage.replace(
-        /^\/+/,
-        ''
-      )}`;
-    }
-
-    return `https://raw.githubusercontent.com/${nameWithOwner}/${branch}/${previewImage.replace(
-      /^\.?\//,
+    return `${supabaseUrl}/storage/v1/object/public/${supabaseBucket}/${previewImage.replace(
+      /^\/+/,
       ''
     )}`;
   }
 
-  return safeString(repo.openGraphImageUrl) || undefined;
+  return `${supabaseUrl}/storage/v1/object/public/${supabaseBucket}/${encodeURIComponent(
+    repo.name
+  )}.jpg`;
 }
 
 function normalizePreviewType(
@@ -485,6 +478,7 @@ function mapRepoToProject(
   const playgroundType = normalizePlaygroundId(meta.playgroundId);
   const liveUrl = safeString(meta.liveUrl) || safeString(repo.homepageUrl) || undefined;
   const previewImageUrl = resolvePreviewImageUrl(meta.previewImage, repo);
+  const fallbackPreviewImageUrl = safeString(repo.openGraphImageUrl) || undefined;
   const previewType = normalizePreviewType(
     meta.previewType,
     playgroundType,
@@ -551,6 +545,7 @@ function mapRepoToProject(
     playgroundType,
     previewType,
     previewImageUrl,
+    fallbackPreviewImageUrl,
     liveUrl,
     githubUrl: safeString(repo.url) || undefined,
     githubRepo: `paarthjaiswal/${repo.name}`,

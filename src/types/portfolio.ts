@@ -101,6 +101,7 @@ export interface ProjectItem {
   playgroundType: PlaygroundKind | null;
   previewType?: 'playground' | 'iframe' | 'image';
   previewImageUrl?: string;
+  fallbackPreviewImageUrl?: string;
   liveUrl?: string;
   githubUrl?: string;
   githubRepo?: string;

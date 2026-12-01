@@ -423,6 +423,7 @@ function normalizeProjectItem(item: Partial<ProjectItem> | null | undefined): Pr
         ? item.previewType
         : undefined,
     previewImageUrl: safeOptionalTrim(item?.previewImageUrl),
+    fallbackPreviewImageUrl: safeOptionalTrim(item?.fallbackPreviewImageUrl),
     liveUrl: safeOptionalTrim(item?.liveUrl),
     githubUrl: safeOptionalTrim(item?.githubUrl),
     githubRepo: safeOptionalTrim(item?.githubRepo),

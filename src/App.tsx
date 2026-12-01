@@ -68,6 +68,52 @@ function useIsDesktop(): boolean {
   return isDesktop;
 }
 
+function ProjectImagePreview({
+  src,
+  fallbackSrc,
+  title,
+}: {
+  src?: string;
+  fallbackSrc?: string;
+  title: string;
+}) {
+  const [activeSrc, setActiveSrc] = useState<string | undefined>(
+    src ?? fallbackSrc
+  );
+
+  useEffect(() => {
+    setActiveSrc(src ?? fallbackSrc);
+  }, [src, fallbackSrc]);
+
+  const safeUrl = activeSrc ? getSafeHref(activeSrc) : '#';
+
+  const handleError = () => {
+    if (activeSrc === src && fallbackSrc && fallbackSrc !== src) {
+      setActiveSrc(fallbackSrc);
+      return;
+    }
+    setActiveSrc(undefined);
+  };
+
+  return (
+    <div className="w-full shrink-0 aspect-[16/10] min-h-[220px] sm:min-h-[260px] overflow-hidden rounded-xl border-[1.5px] border-[#82934e]/60 bg-[#0d1407]">
+      {safeUrl !== '#' ? (
+        <img
+          src={safeUrl}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={handleError}
+          className="h-full w-full object-cover object-top"
+        />
+      ) : (
+        <div className="h-full w-full bg-gradient-to-br from-[#16200d] via-[#0d1407] to-[#1a2610]" />
+      )}
+    </div>
+  );
+}
+
 type ProjectSegment =
   | { type: 'wide'; project: ProjectItem }
   | { type: 'masonry'; projects: ProjectItem[] };
@@ -332,16 +378,16 @@ export default function App() {
     project: PortfolioBundle['projects']['items'][number],
     detailed: boolean
   ) => {
-    if (project.previewType === 'image' && project.previewImageUrl) {
+    if (
+      project.previewType === 'image' &&
+      (project.previewImageUrl || project.fallbackPreviewImageUrl)
+    ) {
       return (
-        <div className="w-full shrink-0 aspect-[16/10] min-h-[220px] sm:min-h-[260px] overflow-hidden rounded-xl border-[1.5px] border-[#82934e]/60 bg-[#0d1407]">
-          <img
-            src={project.previewImageUrl}
-            alt={project.title}
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-          />
-        </div>
+        <ProjectImagePreview
+          src={project.previewImageUrl}
+          fallbackSrc={project.fallbackPreviewImageUrl}
+          title={project.title}
+        />
       );
     }
     if (project.previewType === 'iframe' && project.liveUrl) {
@@ -350,6 +396,7 @@ export default function App() {
           src={project.liveUrl}
           title={project.title}
           posterUrl={project.previewImageUrl}
+          fallbackPosterUrl={project.fallbackPreviewImageUrl}
           isActive={activeIframeProjectId === project.id}
           onActivate={() => setActiveIframeProjectId(project.id)}
           onDeactivate={() =>
