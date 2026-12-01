@@ -494,17 +494,11 @@ export default function App() {
       {/* Atmospheric Blended Hero Portrait Section */}
       <section
         id="top"
-        className="relative z-10 flex min-h-[82vh] items-center overflow-hidden border-b-2 border-[#82934e]/45"
+        className="relative z-10 flex items-center overflow-hidden border-b-2 border-[#82934e]/45 lg:min-h-[82vh]"
       >
         {/* Right-Aligned Blended Portrait Container with Multi-Edge Feathering */}
         <div
-          className="pointer-events-none relative h-80 w-full select-none z-10 hidden lg:block lg:absolute lg:right-0 lg:top-0 lg:h-full lg:w-[55%]"
-          style={{
-            maskImage:
-              'radial-gradient(ellipse 72% 78% at 62% 45%, rgba(0,0,0,1) 30%, rgba(0,0,0,0.55) 65%, transparent 95%)',
-            WebkitMaskImage:
-              'radial-gradient(ellipse 72% 78% at 62% 45%, rgba(0,0,0,1) 30%, rgba(0,0,0,0.55) 65%, transparent 95%)',
-          }}
+          className="pointer-events-none absolute top-0 -right-[25px] z-0 h-[300px] w-[62%] max-w-[290px] select-none overflow-hidden border-0 shadow-none sm:h-[340px] sm:w-[54%] md:right-0 md:h-full md:w-[52%] md:max-w-none lg:w-[56%] [mask-image:radial-gradient(ellipse_75%_80%_at_65%_45%,rgba(0,0,0,1)_35%,rgba(0,0,0,0.6)_68%,transparent_96%)] md:[mask-image:radial-gradient(ellipse_72%_78%_at_62%_45%,rgba(0,0,0,1)_30%,rgba(0,0,0,0.55)_65%,transparent_95%)]"
         >
           {!heroPhotoFailed ? (
             <img
@@ -512,17 +506,17 @@ export default function App() {
               alt={heroPhotoAlt}
               referrerPolicy="no-referrer"
               onError={() => setHeroPhotoFailed(true)}
-              className="h-full w-full object-cover object-[42%_68%] sepia-[12%] contrast-[1.04] brightness-[0.92]"
+              className="h-full w-full origin-[42%_68%] scale-x-[-1.35] scale-y-[1.35] object-cover object-[42%_68%] opacity-100 sepia-[12%] contrast-[1.04] brightness-[0.92] md:scale-x-[1.22] md:scale-y-[1.22]"
             />
           ) : (
             <div className="h-full w-full bg-gradient-to-br from-[#16200d] via-[#606c38]/40 to-[#0d1407]" />
           )}
 
           {/* Edge Feathering Overlays */}
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0d1407] via-[#0d1407]/80 to-transparent" />
-          <div className="absolute inset-y-0 left-0 w-36 bg-gradient-to-r from-[#0d1407] via-[#0d1407]/65 to-transparent" />
-          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0d1407]/85 via-[#0d1407]/30 to-transparent" />
-          <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#0d1407]/85 via-[#0d1407]/30 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0d1407] via-[#0d1407]/75 to-transparent md:h-40 md:via-[#0d1407]/80" />
+          <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#0d1407] via-[#0d1407]/60 to-transparent md:w-36 md:via-[#0d1407]/65" />
+          <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-[#0d1407]/80 via-[#0d1407]/25 to-transparent md:h-24 md:from-[#0d1407]/85 md:via-[#0d1407]/30" />
+          <div className="absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#0d1407]/80 via-[#0d1407]/25 to-transparent md:w-24 md:from-[#0d1407]/85 md:via-[#0d1407]/30" />
         </div>
 
         {/* Calm Floating Callouts Around Faded Portrait Edges */}
@@ -542,38 +536,40 @@ export default function App() {
         )}
 
         {/* Hero Foreground Content */}
-        <div className="relative z-20 mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
-          <div className="max-w-xl space-y-6">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-5 py-9 sm:px-8 sm:py-12 lg:py-20">
+          <div className="flex max-w-md flex-col items-start space-y-4 text-left lg:max-w-lg md:space-y-5">
             {loading && !profile ? (
-              <div className="space-y-4">
-                <div className="h-4 w-64 animate-pulse rounded bg-[#16200d]" />
-                <div className="h-14 w-80 animate-pulse rounded bg-[#16200d]" />
-                <div className="h-24 w-full animate-pulse rounded bg-[#16200d]/80" />
+              <div className="w-full space-y-4">
+                <div className="h-4 w-52 animate-pulse rounded bg-[#16200d] sm:w-60" />
+                <div className="h-10 w-56 animate-pulse rounded bg-[#16200d] sm:h-12 sm:w-72" />
+                <div className="h-20 w-full animate-pulse rounded bg-[#16200d]/80" />
               </div>
             ) : (
               <>
-                <div className="inline-flex items-center gap-2 font-mono text-xs tracking-wide text-[#dda15e]">
-                  <span aria-hidden="true">●</span>
-                  <span>
-                    {profile?.availabilityBanner ||
-                      'AVAILABLE FOR FULL-STACK, SYSTEMS & CLOUD/AI ROLES'}
-                  </span>
+                <div className="max-w-[70%] space-y-2.5 sm:max-w-[66%] md:max-w-none md:space-y-3">
+                  <div className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-wide text-[#dda15e] sm:text-[11px]">
+                    <span aria-hidden="true">●</span>
+                    <span>
+                      {profile?.availabilityBanner ||
+                        'AVAILABLE FOR FULL-STACK, SYSTEMS & CLOUD/AI ROLES'}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5 md:space-y-2.5">
+                    <h1
+                      className="text-2xl font-semibold tracking-tight text-[#fefae0] sm:text-3xl md:text-4xl lg:text-5xl"
+                      style={{ textWrap: 'balance' }}
+                    >
+                      {profile?.name || 'Paarth Jaiswal'}
+                    </h1>
+                    <p className="text-xs font-medium leading-snug text-[#dda15e] sm:text-sm md:text-base lg:text-[17px]">
+                      {profile?.tagline ||
+                        'Building resilient cloud architectures, low-level systems, and human-centric software.'}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="space-y-3">
-                  <h1
-                    className="text-4xl font-semibold tracking-tight text-[#fefae0] sm:text-6xl"
-                    style={{ textWrap: 'balance' }}
-                  >
-                    {profile?.name || 'Paarth Jaiswal'}
-                  </h1>
-                  <p className="text-lg font-medium leading-snug text-[#dda15e] sm:text-xl">
-                    {profile?.tagline ||
-                      'Building resilient cloud architectures, low-level systems, and human-centric software.'}
-                  </p>
-                </div>
-
-                <p className="text-lg leading-relaxed text-[#fefae0]/85">
+                <p className="text-xs leading-relaxed text-[#fefae0]/85 sm:text-sm md:text-[15px]">
                   {profile?.summaryHr || ''}
                 </p>
 
@@ -581,12 +577,12 @@ export default function App() {
                 {profile && (profile.email || profile.githubUrl || profile.linkedinUrl) && (
                   <div
                     aria-label="Direct contact and social profiles"
-                    className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-y-[1.5px] border-[#82934e]/55 py-3.5 text-sm"
+                    className="flex w-full flex-wrap items-center gap-x-3.5 gap-y-1.5 border-y-[1.5px] border-[#82934e]/55 py-2.5 text-xs md:gap-x-4 md:gap-y-2 md:py-3"
                   >
                     {profile.email && (
                       <a
                         href={getSafeHref(`mailto:${profile.email}`)}
-                        className="inline-flex items-center gap-2 font-mono text-xs text-[#fefae0]/95 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#fefae0]/95 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
                       >
                         <Mail className="h-3.5 w-3.5 text-[#dda15e]" />
                         <span>{profile.email}</span>
@@ -602,7 +598,7 @@ export default function App() {
                         href={getSafeHref(profile.githubUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 font-mono text-xs text-[#fefae0]/95 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] text-[#fefae0]/95 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
                       >
                         <Github className="h-3.5 w-3.5 text-[#dda15e]" />
                         <span>GitHub</span>
@@ -619,7 +615,7 @@ export default function App() {
                         href={getSafeHref(profile.linkedinUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 font-mono text-xs text-[#fefae0]/95 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] text-[#fefae0]/95 transition-colors hover:text-[#dda15e] whitespace-nowrap shrink-0"
                       >
                         <Linkedin className="h-3.5 w-3.5 text-[#dda15e]" />
                         <span>LinkedIn</span>
@@ -629,43 +625,21 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Mobile Portrait Preview */}
-                <div
-                  className="relative h-64 w-full overflow-hidden rounded-2xl lg:hidden"
-                  style={{
-                    maskImage:
-                      'radial-gradient(ellipse 85% 85% at 50% 45%, rgba(0,0,0,1) 45%, transparent 98%)',
-                    WebkitMaskImage:
-                      'radial-gradient(ellipse 85% 85% at 50% 45%, rgba(0,0,0,1) 45%, transparent 98%)',
-                  }}
-                >
-                  {!heroPhotoFailed && (
-                    <img
-                      src={heroPhotoUrl}
-                      alt={heroPhotoAlt}
-                      referrerPolicy="no-referrer"
-                      onError={() => setHeroPhotoFailed(true)}
-                      className="h-full w-full object-cover object-[42%_68%] sepia-[12%] contrast-[1.04] brightness-[0.92]"
-                    />
-                  )}
-                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0d1407] to-transparent" />
-                </div>
-
                 {/* Clean Action Row */}
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="flex flex-wrap items-center gap-2 pt-0.5 md:gap-2.5">
                   <button
                     type="button"
                     onClick={handleDownloadResume}
                     disabled={!portfolio}
-                    className="inline-flex items-center gap-1.5 rounded-lg border-[1.5px] border-[#dda15e]/65 bg-[#bc6c25] px-5 py-2.5 text-sm font-semibold text-[#fefae0] shadow-md shadow-black/30 transition-colors hover:bg-[#dda15e] hover:text-[#0d1407] disabled:opacity-50 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-lg border-[1.5px] border-[#dda15e]/65 bg-[#bc6c25] px-3 py-1.5 text-xs font-semibold text-[#fefae0] shadow-md shadow-black/30 transition-colors hover:bg-[#dda15e] hover:text-[#0d1407] disabled:opacity-50 whitespace-nowrap shrink-0 md:px-4 md:py-2 md:text-[13px]"
                   >
                     Download Resume
-                    <ArrowUpRight className="h-4 w-4" />
+                    <ArrowUpRight className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleJumpTo('projects')}
-                    className="inline-flex items-center gap-2 rounded-lg border-[1.5px] border-[#82934e]/85 bg-[#16200d]/90 px-4 py-2.5 text-sm font-medium text-[#fefae0] backdrop-blur-md transition-colors hover:border-[#dda15e] hover:text-[#dda15e] whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-lg border-[1.5px] border-[#82934e]/85 bg-[#16200d]/90 px-3 py-1.5 text-xs font-medium text-[#fefae0] backdrop-blur-md transition-colors hover:border-[#dda15e] hover:text-[#dda15e] whitespace-nowrap shrink-0 md:px-3.5 md:py-2 md:text-[13px]"
                   >
                     Explore Work
                   </button>
@@ -673,9 +647,9 @@ export default function App() {
                     type="button"
                     onClick={handleCopyEmail}
                     disabled={!profile}
-                    className="inline-flex items-center gap-2 rounded-lg border-[1.5px] border-[#82934e]/75 bg-[#16200d]/75 px-4 py-2.5 text-sm font-medium text-[#fefae0]/95 backdrop-blur-md transition-colors hover:border-[#dda15e] hover:text-[#fefae0] disabled:opacity-50 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-lg border-[1.5px] border-[#82934e]/75 bg-[#16200d]/75 px-3 py-1.5 text-xs font-medium text-[#fefae0]/95 backdrop-blur-md transition-colors hover:border-[#dda15e] hover:text-[#fefae0] disabled:opacity-50 whitespace-nowrap shrink-0 md:px-3.5 md:py-2 md:text-[13px]"
                   >
-                    <Copy className="h-3.5 w-3.5 text-[#dda15e]" />
+                    <Copy className="h-3 w-3 text-[#dda15e]" />
                     Copy Email
                   </button>
                 </div>
