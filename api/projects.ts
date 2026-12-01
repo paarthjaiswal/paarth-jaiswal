@@ -29,12 +29,15 @@ interface GitHubGraphQLResponse {
 interface GitHubRepoNode {
   id: string;
   name: string;
+  nameWithOwner: string;
   description: string | null;
   url: string;
   homepageUrl: string | null;
   openGraphImageUrl: string;
+  usesCustomOpenGraphImage: boolean;
   updatedAt: string;
   defaultBranchRef?: {
+    name?: string | null;
     target?: {
       abbreviatedOid?: string;
     } | null;
@@ -82,12 +85,15 @@ const PORTFOLIO_REPOS_GRAPHQL = `
         ... on Repository {
           id
           name
+          nameWithOwner
           description
           url
           homepageUrl
           openGraphImageUrl
+          usesCustomOpenGraphImage
           updatedAt
           defaultBranchRef {
+            name
             target {
               ... on Commit {
                 abbreviatedOid
@@ -317,6 +323,49 @@ function isPortfolioOwnDomain(
   return selfHosts.has(targetHost);
 }
 
+function resolvePreviewImageUrl(
+  rawPreviewImage: unknown,
+  repo: GitHubRepoNode
+): string | undefined {
+  const previewImage = safeString(rawPreviewImage);
+  const nameWithOwner =
+    safeString(repo.nameWithOwner) || `paarthjaiswal/${repo.name}`;
+  const branch = safeString(repo.defaultBranchRef?.name) || 'main';
+
+  if (previewImage) {
+    if (/^https?:\/\//i.test(previewImage)) {
+      return previewImage;
+    }
+
+    if (previewImage.startsWith('repo:')) {
+      const repoPath = previewImage
+        .slice('repo:'.length)
+        .replace(/^\.?\//, '');
+      return `https://raw.githubusercontent.com/${nameWithOwner}/${branch}/${repoPath}`;
+    }
+
+    const supabaseUrl = safeString(process.env.SUPABASE_URL).replace(/\/+$/, '');
+    const supabaseBucket = safeString(process.env.SUPABASE_STORAGE_BUCKET).replace(
+      /^\/+|\/+$/g,
+      ''
+    );
+
+    if (supabaseUrl && supabaseBucket) {
+      return `${supabaseUrl}/storage/v1/object/public/${supabaseBucket}/${previewImage.replace(
+        /^\/+/,
+        ''
+      )}`;
+    }
+
+    return `https://raw.githubusercontent.com/${nameWithOwner}/${branch}/${previewImage.replace(
+      /^\.?\//,
+      ''
+    )}`;
+  }
+
+  return safeString(repo.openGraphImageUrl) || undefined;
+}
+
 function normalizePreviewType(
   value: unknown,
   playgroundType: PlaygroundKind | null,
@@ -435,8 +484,7 @@ function mapRepoToProject(
 
   const playgroundType = normalizePlaygroundId(meta.playgroundId);
   const liveUrl = safeString(meta.liveUrl) || safeString(repo.homepageUrl) || undefined;
-  const previewImageUrl =
-    safeString(meta.previewImage) || safeString(repo.openGraphImageUrl) || undefined;
+  const previewImageUrl = resolvePreviewImageUrl(meta.previewImage, repo);
   const previewType = normalizePreviewType(
     meta.previewType,
     playgroundType,

@@ -18,6 +18,7 @@ interface BentoCardShellProps {
   onToggleExpand: () => void;
   isHighlighted: boolean;
   isDimmed: boolean;
+  isLiveActive?: boolean;
   className?: string;
   children: (detailed: boolean) => ReactNode;
 }
@@ -29,6 +30,7 @@ export function BentoCardShell({
   onToggleExpand,
   isHighlighted,
   isDimmed,
+  isLiveActive = false,
   className = '',
   children,
 }: BentoCardShellProps) {
@@ -61,8 +63,8 @@ export function BentoCardShell({
       className={`group relative flex w-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border-[1.5px] bg-[#16200d]/90 p-7 shadow-lg shadow-black/40 backdrop-blur-md transition-[opacity,border-color,transform] duration-200 sm:p-8 ${
         isDimmed
           ? 'border-[#606c38]/30 opacity-30'
-          : isHighlighted
-          ? 'border-[#dda15e] ring-1 ring-[#dda15e]/40 opacity-100'
+          : isLiveActive || isHighlighted
+          ? 'border-[#dda15e] ring-1 ring-[#dda15e]/45 opacity-100'
           : 'border-[#82934e]/65 hover:border-[#dda15e] opacity-100'
       } ${className}`}
     >

@@ -80,6 +80,9 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [activeSkill, setActiveSkill] = useState<string | null>(null);
+  const [activeIframeProjectId, setActiveIframeProjectId] = useState<
+    string | null
+  >(null);
   const [expandedProjectIds, setExpandedProjectIds] = useState<Set<string>>(
     () => new Set()
   );
@@ -169,6 +172,37 @@ export default function App() {
   const telemetry = portfolio?.telemetry ?? null;
   const projectsList = portfolio?.projects.items ?? [];
   const credentialsList = portfolio?.certifications.items ?? [];
+
+  useEffect(() => {
+    if (
+      activeIframeProjectId &&
+      !projectsList.some((project) => project.id === activeIframeProjectId)
+    ) {
+      setActiveIframeProjectId(null);
+    }
+  }, [activeIframeProjectId, projectsList]);
+
+  useEffect(() => {
+    if (!activeIframeProjectId) return;
+
+    const hasOpenModal =
+      isCommandOpen || isTelemetryOpen || Boolean(verifyingCredential);
+    if (hasOpenModal) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveIframeProjectId(null);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    activeIframeProjectId,
+    isCommandOpen,
+    isTelemetryOpen,
+    verifyingCredential,
+  ]);
 
   const availableSkills = useMemo(() => {
     if (!portfolio) return [];
@@ -315,7 +349,14 @@ export default function App() {
         <ScaledIframePreview
           src={project.liveUrl}
           title={project.title}
-          interactive={detailed}
+          posterUrl={project.previewImageUrl}
+          isActive={activeIframeProjectId === project.id}
+          onActivate={() => setActiveIframeProjectId(project.id)}
+          onDeactivate={() =>
+            setActiveIframeProjectId((curr) =>
+              curr === project.id ? null : curr
+            )
+          }
         />
       );
     }
@@ -702,6 +743,7 @@ export default function App() {
                       onToggleExpand={() => toggleProjectSpecs(project.id)}
                       isHighlighted={isHighlighted}
                       isDimmed={isDimmed}
+                      isLiveActive={activeIframeProjectId === project.id}
                     >
                       {(detailed) => renderProjectPreview(project, detailed)}
                     </BentoCardShell>
