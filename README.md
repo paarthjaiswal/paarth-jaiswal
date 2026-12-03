@@ -5,7 +5,7 @@
   "subtitle": "Sanity CMS + GitHub GraphQL Portfolio",
   "timeframe": "Dec 2026",
   "span": "1x1",
-  "previewType": "image",
+  "previewType": "iframe",
   "skills": ["TypeScript", "React", "Vite", "Tailwind CSS", "Express", "GraphQL"],
   "techStack": ["React 19", "TypeScript", "Sanity", "GitHub GraphQL", "Tailwind CSS v4", "Express"],
   "description": [
